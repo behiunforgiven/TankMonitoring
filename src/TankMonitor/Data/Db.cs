@@ -11,8 +11,14 @@ public sealed record ReadingRow(long Id, DateTime Time, int Tank, double Volume,
     public string ShamsiTime => Shamsi.DateTime(Time);
 }
 
-public sealed class DeliveryRow
+public sealed class DeliveryRow : System.ComponentModel.INotifyPropertyChanged
 {
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    private string _driver = "";
+    private string _truckNo = "";
+    private string _truckVolume = "";
+
     public long Id { get; init; }
     public int Tank { get; init; }
     public DateTime Start { get; init; }
@@ -27,15 +33,42 @@ public sealed class DeliveryRow
     public double EndTemp { get; init; }
     public double StartHeight { get; init; }
     public double EndHeight { get; init; }
-    public string Driver { get; set; } = "";
-    public string TruckNo { get; set; } = "";
-    public string TruckVolume { get; set; } = "";
+
+    public string Driver
+    {
+        get => _driver;
+        set { if (_driver != value) { _driver = value; OnChanged(nameof(Driver)); } }
+    }
+
+    public string TruckNo
+    {
+        get => _truckNo;
+        set { if (_truckNo != value) { _truckNo = value; OnChanged(nameof(TruckNo)); } }
+    }
+
+    public string TruckVolume
+    {
+        get => _truckVolume;
+        set
+        {
+            if (_truckVolume != value)
+            {
+                _truckVolume = value;
+                OnChanged(nameof(TruckVolume));
+                OnChanged(nameof(Variance));
+            }
+        }
+    }
+
     public double Delivered => EndVolume - StartVolume;
     public double DeliveredTc => EndTcVolume - StartTcVolume;
     public double? Variance => double.TryParse(TruckVolume, NumberStyles.Float, CultureInfo.InvariantCulture, out var tv)
         ? Delivered - tv : null;
     public string ShamsiStart => Shamsi.DateTime(Start);
     public string ShamsiEnd => Shamsi.DateTime(End);
+
+    private void OnChanged(string name) =>
+        PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(name));
 }
 
 public sealed record AlarmRow(long Id, DateTime Time, int Tank, string Type, string Severity, string Message, double Value)

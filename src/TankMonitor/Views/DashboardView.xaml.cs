@@ -24,6 +24,6 @@ public partial class DashboardView : UserControl
         if (width <= 0) return;
         KpiGrid.Columns = width >= 960 ? 4 : width >= 540 ? 2 : 1;
         if (_tanksGrid != null)
-            _tanksGrid.Columns = Math.Clamp((int)(width / 370), 1, 4);
+            _tanksGrid.Columns = Math.Clamp((int)(width / 315), 1, 4);
     }
 }

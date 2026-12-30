@@ -118,11 +118,20 @@ public partial class TankViewModel(TankConfig config) : ObservableObject
         double floorVol = Capacity * (Math.Clamp(config.LowLevelPercent, 0, 90) / 100.0);
         double usable = Math.Max(0, Volume - floorVol);
         double hours = usable / burnLitersPerHour;
-        ForecastText = hours switch
+
+        // Only show "urgent tanker order" when the tank is actually near its low threshold
+        if (Percent <= Math.Max(config.LowLevelPercent + 5, 20) && hours < 12)
         {
-            < 1 => "نیاز فوری به سفارش نفتکش",
-            < 48 => $"حدود {hours:0} ساعت تا حداقل مجاز",
-            _ => $"حدود {hours / 24.0:0.#} روز تا حداقل مجاز",
-        };
+            ForecastText = "نیاز به سفارش نفتکش";
+            return;
+        }
+        if (hours < 1 || hours > 24 * 60)
+        {
+            ForecastText = "";
+            return;
+        }
+        ForecastText = hours < 48
+            ? $"ذخیره: حدود {hours:0} ساعت"
+            : $"ذخیره: حدود {hours / 24.0:0.#} روز";
     }
 }

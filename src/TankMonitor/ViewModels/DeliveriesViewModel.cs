@@ -80,6 +80,12 @@ public partial class DeliveriesViewModel : ObservableObject
         Status = "اطلاعات راننده و نفتکش ذخیره شد";
     }
 
+    public void SaveRow(DeliveryRow row)
+    {
+        _main.Db.UpdateDeliveryInfo(row);
+        Status = $"تغییرات مخزن {row.Tank} به‌صورت خودکار ذخیره شد";
+    }
+
     private (string Title, string Subtitle, string[] Headers, IEnumerable<string[]> Data) BuildReport()
     {
         Save();

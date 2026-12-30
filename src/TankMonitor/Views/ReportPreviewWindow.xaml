@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="پیش‌نمایش گزارش" Width="1120" Height="760" MinWidth="700" MinHeight="500"
         WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft"
-        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True"
         FontFamily="{StaticResource AppFont}" FontSize="14" Foreground="{StaticResource Ink}" Background="{StaticResource Bg}">
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10">

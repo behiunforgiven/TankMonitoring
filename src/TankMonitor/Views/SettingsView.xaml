@@ -45,7 +45,7 @@
 
             <!-- Sticky Action Footer -->
             <Border DockPanel.Dock="Bottom" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1"
-                    CornerRadius="12" Padding="14,10" Margin="0,12,0,0" Effect="{StaticResource CardShadow}">
+                    CornerRadius="12" Padding="14,10" Margin="0,12,0,0">
                 <WrapPanel>
                     <Button Content="ذخیره و اعمال تنظیمات" Command="{Binding SaveCommand}" />
                     <Button Content="بازگردانی تغییرات" Command="{Binding RevertCommand}" Style="{StaticResource Secondary}" />

@@ -4,12 +4,13 @@
              SizeChanged="Dashboard_SizeChanged">
     <UserControl.Resources>
         <Style x:Key="StatLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="12.5" />
             <Setter Property="Margin" Value="0,4" />
         </Style>
         <Style x:Key="StatValue" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="Margin" Value="0,4" />
         </Style>
@@ -17,74 +18,144 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
-            <!-- Responsive KPI Summary Strip -->
+            <!-- KPI Summary Strip with Vector Icons -->
             <UniformGrid x:Name="KpiGrid" Columns="4" Margin="-6,0,-6,16">
-                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8">
-                    <StackPanel>
-                        <TextBlock Text="کل موجودی سوخت" Style="{StaticResource Caption}" FontSize="13" />
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <TextBlock Text="{Binding TotalVolume, StringFormat=N0}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Ink}" />
-                            <TextBlock Text="لیتر" Style="{StaticResource Caption}" Margin="6,8,0,0" FontSize="13" />
+                <!-- Total Volume -->
+                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="42" Height="42" CornerRadius="11" Background="{StaticResource AccentSoft}" Margin="0,0,14,0" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                            <Path Data="M12,2 C12,2 5,10.2 5,14.5 C5,18.6 8.1,22 12,22 C15.9,22 19,18.6 19,14.5 C19,10.2 12,2 12,2 Z"
+                                  Fill="{StaticResource Accent}" Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="کل موجودی سوخت" Style="{StaticResource Caption}" FontSize="12.5" />
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <TextBlock Text="{Binding TotalVolume, StringFormat=N0}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Ink}" />
+                                <TextBlock Text="لیتر" Style="{StaticResource Caption}" Margin="6,7,0,0" FontSize="12.5" />
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8">
-                    <StackPanel>
-                        <TextBlock Text="درصد پرشدگی کل" Style="{StaticResource Caption}" FontSize="13" />
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <TextBlock Text="{Binding OverallPercent, StringFormat={}{0:0.#}٪}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Accent}" />
-                            <TextBlock Style="{StaticResource Caption}" Margin="8,8,0,0" FontSize="12">
-                                <Run Text="از" /> <Run Text="{Binding TotalCapacity, Mode=OneWay, StringFormat=N0}" /> <Run Text="لیتر" />
-                            </TextBlock>
+                <!-- Overall Fill % -->
+                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="42" Height="42" CornerRadius="11" Background="#EEF2FF" Margin="0,0,14,0" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                            <Path Data="M12,3 A9,9 0 1,0 21,12 L19,12 A7,7 0 1,1 12,5 Z M12,7 L12,12 L16,14"
+                                  Stroke="#4F46E5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="درصد پرشدگی کل" Style="{StaticResource Caption}" FontSize="12.5" />
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <TextBlock FontSize="24" FontWeight="Bold" Foreground="#4F46E5">
+                                    <Run Text="{Binding OverallPercent, Mode=OneWay, StringFormat=0.#}" /><Run Text="٪" />
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource Caption}" Margin="8,7,0,0" FontSize="12">
+                                    <Run Text="از" /> <Run Text="{Binding TotalCapacity, Mode=OneWay, StringFormat=N0}" /> <Run Text="لیتر" />
+                                </TextBlock>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8">
-                    <StackPanel>
-                        <TextBlock Text="فضای خالی قابل تخلیه" Style="{StaticResource Caption}" FontSize="13" />
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <TextBlock Text="{Binding TotalUllage, StringFormat=N0}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Ok}" />
-                            <TextBlock Text="لیتر" Style="{StaticResource Caption}" Margin="6,8,0,0" FontSize="13" />
+                <!-- Total Ullage -->
+                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="42" Height="42" CornerRadius="11" Background="{StaticResource OkSoft}" Margin="0,0,14,0" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                            <Path Data="M4,6 H20 V18 H4 Z M4,11 H20" Stroke="{StaticResource Ok}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="فضای خالی قابل تخلیه" Style="{StaticResource Caption}" FontSize="12.5" />
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <TextBlock Text="{Binding TotalUllage, StringFormat=N0}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Ok}" />
+                                <TextBlock Text="لیتر" Style="{StaticResource Caption}" Margin="6,7,0,0" FontSize="12.5" />
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8">
-                    <StackPanel>
-                        <TextBlock Text="وضعیت مخازن" Style="{StaticResource Caption}" FontSize="13" />
-                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                            <TextBlock Text="{Binding Tanks.Count}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Ink}" />
-                            <TextBlock Text="مخزن" Style="{StaticResource Caption}" Margin="6,8,10,0" FontSize="13" />
-                            <Border CornerRadius="10" Padding="8,2" VerticalAlignment="Center" Margin="0,4,0,0">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Background" Value="{StaticResource DangerSoft}" />
+                <!-- Tank Status / Alerts -->
+                <Border Style="{StaticResource KpiCard}" Margin="6,0,6,8" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="42" Height="42" CornerRadius="11" Margin="0,0,14,0" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource DangerSoft}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AlertCount}" Value="0">
+                                            <Setter Property="Background" Value="{StaticResource OkSoft}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Path StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Data" Value="M12,3 L21,19 H3 Z M12,9 V13 M12,16 V16.5" />
+                                        <Setter Property="Stroke" Value="{StaticResource Danger}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding AlertCount}" Value="0">
-                                                <Setter Property="Background" Value="{StaticResource OkSoft}" />
+                                                <Setter Property="Data" Value="M5,13 L9,17 L19,7" />
+                                                <Setter Property="Stroke" Value="{StaticResource Ok}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </Border.Style>
-                                <TextBlock FontSize="12" FontWeight="SemiBold">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{StaticResource Danger}" />
-                                            <Setter Property="Text" Value="{Binding AlertCount, StringFormat={}{0} هشدار}" />
+                                </Path.Style>
+                            </Path>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="وضعیت مخازن" Style="{StaticResource Caption}" FontSize="12.5" />
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <TextBlock Text="{Binding Tanks.Count}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Ink}" />
+                                <TextBlock Text="مخزن" Style="{StaticResource Caption}" Margin="6,7,10,0" FontSize="12.5" />
+                                <Border CornerRadius="10" Padding="9,2" VerticalAlignment="Center" Margin="0,3,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource DangerSoft}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding AlertCount}" Value="0">
-                                                    <Setter Property="Foreground" Value="{StaticResource Ok}" />
-                                                    <Setter Property="Text" Value="همه سالم" />
+                                                    <Setter Property="Background" Value="{StaticResource OkSoft}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </Border>
+                                    </Border.Style>
+                                    <TextBlock FontSize="12" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                                <Setter Property="Text" Value="{Binding AlertCount, StringFormat={}{0} هشدار}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding AlertCount}" Value="0">
+                                                        <Setter Property="Foreground" Value="{StaticResource Ok}" />
+                                                        <Setter Property="Text" Value="همه سالم" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </UniformGrid>
 
@@ -97,161 +168,200 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource CardBorder}" Margin="8,0,8,16">
+                        <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                CornerRadius="14" Margin="8,0,8,16" ClipToBounds="True">
                             <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="4" />
                                     <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <!-- Card Header -->
-                                <DockPanel Margin="0,0,0,16">
-                                    <Border DockPanel.Dock="Left" Background="{Binding FuelBrush}" CornerRadius="10" Padding="12,3" Margin="10,0,0,0" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding FuelLabel}" Foreground="White" FontWeight="Bold" FontSize="13" />
-                                    </Border>
-                                    <StackPanel>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Border Width="9" Height="9" CornerRadius="5" Margin="0,0,8,0" VerticalAlignment="Center">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="{StaticResource Ok}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsStale}" Value="True">
-                                                                <Setter Property="Background" Value="{StaticResource Warn}" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding HasError}" Value="True">
-                                                                <Setter Property="Background" Value="{StaticResource Danger}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
-                                            </Border>
-                                            <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                <!-- Top Fuel Color Accent Strip -->
+                                <Border Grid.Row="0" Background="{Binding FuelBrush}" />
+
+                                <Grid Grid.Row="1" Margin="18,14,18,16">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Card Header: Title on Right, Fuel Pill cleanly separated on Far Left -->
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="9" Height="9" CornerRadius="5" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource Ok}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsStale}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource Warn}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding HasAlarm}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource Warn}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource Danger}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                </Border>
+                                                <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="Bold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" FontSize="12" Margin="17,2,0,0">
+                                                <Run Text="مخزن شماره" /> <Run Text="{Binding Number, Mode=OneWay}" />
+                                            </TextBlock>
                                         </StackPanel>
-                                        <TextBlock Style="{StaticResource Caption}" FontSize="12" Margin="17,2,0,0">
-                                            <Run Text="مخزن شماره" /> <Run Text="{Binding Number, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                </DockPanel>
 
-                                <!-- Gauge + Metrics -->
-                                <Grid Grid.Row="1">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="92" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="1" Background="{Binding FuelBrush}" CornerRadius="10" Padding="11,3" VerticalAlignment="Top">
+                                            <TextBlock Text="{Binding FuelLabel}" Foreground="White" FontWeight="SemiBold" FontSize="12" />
+                                        </Border>
+                                    </Grid>
 
-                                    <!-- Modern Tank Gauge -->
-                                    <Border Height="224" Background="#EEF2F6" CornerRadius="12" ClipToBounds="True" BorderBrush="{StaticResource LineStrong}" BorderThickness="1">
-                                        <Grid>
-                                            <!-- Liquid Fill -->
-                                            <Border Background="{Binding FuelBrush}" RenderTransformOrigin="0.5,1" Opacity="0.92">
-                                                <Border.RenderTransform>
-                                                    <ScaleTransform ScaleY="{Binding Fraction}" />
-                                                </Border.RenderTransform>
-                                            </Border>
-                                            <!-- Subtle Scale Lines -->
-                                            <Grid IsHitTestVisible="False">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                                                </Grid.RowDefinitions>
-                                                <Border Grid.Row="0" BorderBrush="#33FFFFFF" BorderThickness="0,0,0,1" />
-                                                <Border Grid.Row="1" BorderBrush="#33FFFFFF" BorderThickness="0,0,0,1" />
-                                                <Border Grid.Row="2" BorderBrush="#33FFFFFF" BorderThickness="0,0,0,1" />
+                                    <!-- Gauge + Hero Volume & Metrics (evenly aligned top-to-bottom) -->
+                                    <Grid Grid.Row="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="86" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Vertical Tank Gauge -->
+                                        <Border MinHeight="216" Background="#EEF2F6" CornerRadius="12" ClipToBounds="True"
+                                                BorderBrush="{StaticResource LineStrong}" BorderThickness="1" VerticalAlignment="Stretch">
+                                            <Grid>
+                                                <Border Background="{Binding FuelBrush}" RenderTransformOrigin="0.5,1" Opacity="0.9">
+                                                    <Border.RenderTransform>
+                                                        <ScaleTransform ScaleY="{Binding Fraction}" />
+                                                    </Border.RenderTransform>
+                                                </Border>
+                                                <!-- Quarter level markers -->
+                                                <Grid IsHitTestVisible="False">
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                                    </Grid.RowDefinitions>
+                                                    <Border Grid.Row="0" BorderBrush="#40FFFFFF" BorderThickness="0,0,0,1" />
+                                                    <Border Grid.Row="1" BorderBrush="#40FFFFFF" BorderThickness="0,0,0,1" />
+                                                    <Border Grid.Row="2" BorderBrush="#40FFFFFF" BorderThickness="0,0,0,1" />
+                                                </Grid>
+                                                <!-- Centered Percentage Pill -->
+                                                <Border Background="#F2FFFFFF" CornerRadius="10" Padding="8,3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock FontSize="16" FontWeight="Bold" Foreground="{StaticResource Ink}">
+                                                        <Run Text="{Binding Percent, Mode=OneWay, StringFormat=0}" /><Run Text="٪" />
+                                                    </TextBlock>
+                                                </Border>
                                             </Grid>
-                                            <!-- Percentage Pill -->
-                                            <Border Background="#E6FFFFFF" CornerRadius="10" Padding="8,3" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock FontSize="17" FontWeight="Bold" Foreground="{StaticResource Ink}"
-                                                           Text="{Binding Percent, StringFormat={}{0:0}٪}" />
+                                        </Border>
+
+                                        <!-- Hero Volume + Metric Rows -->
+                                        <Grid Grid.Column="1" Margin="14,0,0,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+
+                                            <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                                                <TextBlock Style="{StaticResource Caption}" Text="موجودی فعلی" FontSize="12" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,-2,0,0">
+                                                    <TextBlock Text="{Binding Volume, StringFormat=N0}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Ink}" />
+                                                    <TextBlock Text="لیتر" Style="{StaticResource Caption}" Margin="6,10,0,0" FontSize="12.5" />
+                                                </StackPanel>
+                                                <TextBlock Style="{StaticResource Caption}" FontSize="11.5" Margin="0,1,0,0">
+                                                    <Run Text="ظرفیت کل:" /> <Run Text="{Binding Capacity, Mode=OneWay, StringFormat=N0}" /> <Run Text="لیتر" />
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <Border Grid.Row="1" Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,6" VerticalAlignment="Stretch">
+                                                <Grid VerticalAlignment="Center">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Style="{StaticResource StatLabel}" Text="فضای خالی (لیتر)" />
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Ullage, StringFormat=N0}" />
+
+                                                    <TextBlock Grid.Row="1" Style="{StaticResource StatLabel}" Text="ارتفاع سوخت (mm)" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Height, StringFormat=N1}" />
+
+                                                    <TextBlock Grid.Row="2" Style="{StaticResource StatLabel}" Text="ارتفاع آب (mm)" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Water, StringFormat=N1}" />
+
+                                                    <TextBlock Grid.Row="3" Style="{StaticResource StatLabel}" Text="حجم آب (لیتر)" />
+                                                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding WaterVolume, StringFormat=N0}" />
+
+                                                    <TextBlock Grid.Row="4" Style="{StaticResource StatLabel}" Text="دما (°C)" />
+                                                    <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Temp, StringFormat=N1}" />
+                                                </Grid>
                                             </Border>
                                         </Grid>
-                                    </Border>
+                                    </Grid>
 
-                                    <!-- Numbers & Stats -->
-                                    <StackPanel Grid.Column="1" Margin="16,0,0,0">
-                                        <TextBlock Style="{StaticResource Caption}" Text="موجودی فعلی (لیتر)" FontSize="12" />
-                                        <TextBlock Text="{Binding Volume, StringFormat=N0}" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Ink}" Margin="0,-2,0,0" />
-                                        <TextBlock Style="{StaticResource Caption}" FontSize="12" Margin="0,0,0,12">
-                                            <Run Text="ظرفیت کل:" /> <Run Text="{Binding Capacity, Mode=OneWay, StringFormat=N0}" /> <Run Text="لیتر" />
-                                        </TextBlock>
-
-                                        <Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="10,6">
+                                    <!-- Card Footer -->
+                                    <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
-                                                </Grid.RowDefinitions>
-                                                <TextBlock Style="{StaticResource StatLabel}" Text="فضای خالی (لیتر)" />
-                                                <TextBlock Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Ullage, StringFormat=N0}" />
+                                                <TextBlock Grid.Column="0" FontSize="11.5" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsStale}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                    <Run Text="به‌روزرسانی:" /> <Run Text="{Binding LastUpdate, Mode=OneWay}" />
+                                                </TextBlock>
 
-                                                <TextBlock Grid.Row="1" Style="{StaticResource StatLabel}" Text="ارتفاع سوخت (mm)" />
-                                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Height, StringFormat=N1}" />
-
-                                                <TextBlock Grid.Row="2" Style="{StaticResource StatLabel}" Text="ارتفاع آب (mm)" />
-                                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Water, StringFormat=N1}" />
-
-                                                <TextBlock Grid.Row="3" Style="{StaticResource StatLabel}" Text="حجم آب (لیتر)" />
-                                                <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding WaterVolume, StringFormat=N0}" />
-
-                                                <TextBlock Grid.Row="4" Style="{StaticResource StatLabel}" Text="دما (°C)" />
-                                                <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource StatValue}" Text="{Binding Temp, StringFormat=N1}" />
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                    <Border Background="{StaticResource AccentSoft}" CornerRadius="8" Padding="8,2" Margin="6,0,0,0"
+                                                            Visibility="{Binding IsDeliveryInProgress, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="در حال تخلیه" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold" />
+                                                    </Border>
+                                                    <Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="6,0,0,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ForecastText}" Value="">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding ForecastText}" Foreground="{StaticResource Muted}" FontSize="11" />
+                                                    </Border>
+                                                </StackPanel>
                                             </Grid>
+                                        </Border>
+
+                                        <Border Background="{StaticResource WarnSoft}" BorderBrush="#FDE68A" BorderThickness="1"
+                                                CornerRadius="8" Padding="10,6" Margin="0,8,0,0"
+                                                Visibility="{Binding HasAlarm, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding ActiveAlarmText}" Foreground="{StaticResource Warn}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        </Border>
+
+                                        <Border Background="{StaticResource DangerSoft}" BorderBrush="#FECACA" BorderThickness="1"
+                                                CornerRadius="8" Padding="10,6" Margin="0,8,0,0"
+                                                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" FontSize="12" TextWrapping="Wrap" />
                                         </Border>
                                     </StackPanel>
                                 </Grid>
-
-                                <!-- Card Footer -->
-                                <StackPanel Grid.Row="2" Margin="0,14,0,0">
-                                    <!-- Live Console Status & Forecast Badges -->
-                                    <WrapPanel Margin="0,0,0,6">
-                                        <Border Background="{StaticResource AccentSoft}" CornerRadius="8" Padding="8,2" Margin="0,2,6,2"
-                                                Visibility="{Binding IsDeliveryInProgress, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Text="در حال تخلیه سوخت" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold" />
-                                        </Border>
-                                        <Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="0,2,6,2">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding ForecastText}" Value="">
-                                                            <Setter Property="Visibility" Value="Collapsed" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <TextBlock Text="{Binding ForecastText}" Foreground="{StaticResource Muted}" FontSize="11" />
-                                        </Border>
-                                    </WrapPanel>
-
-                                    <TextBlock FontSize="12">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsStale}" Value="True">
-                                                        <Setter Property="Foreground" Value="{StaticResource Warn}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                        <Run Text="آخرین به‌روزرسانی:" /> <Run Text="{Binding LastUpdate, Mode=OneWay}" />
-                                    </TextBlock>
-
-                                    <Border Background="{StaticResource WarnSoft}" BorderBrush="#FDE68A" BorderThickness="1"
-                                            CornerRadius="8" Padding="10,6" Margin="0,8,0,0"
-                                            Visibility="{Binding HasAlarm, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{Binding ActiveAlarmText}" Foreground="{StaticResource Warn}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    </Border>
-
-                                    <Border Background="{StaticResource DangerSoft}" BorderBrush="#FECACA" BorderThickness="1"
-                                            CornerRadius="8" Padding="10,6" Margin="0,8,0,0"
-                                            Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" FontSize="12" TextWrapping="Wrap" />
-                                    </Border>
-                                </StackPanel>
                             </Grid>
                         </Border>
                     </DataTemplate>

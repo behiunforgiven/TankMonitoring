@@ -117,14 +117,20 @@ public partial class MainViewModel : ObservableObject
         foreach (var t in Tanks)
         {
             var rows = Db.Readings(from, to, t.Number);
+            // Require at least 2 hours of history and 6 readings so simulator/short bursts never produce bogus forecasts
+            if (rows.Count < 6 || (rows[^1].Time - rows[0].Time).TotalHours < 2.0)
+            {
+                t.UpdateForecast(0);
+                continue;
+            }
             double consumed = 0, hours = 0;
             for (int i = 1; i < rows.Count; i++)
             {
                 double dv = rows[i - 1].Volume - rows[i].Volume;
                 double dt = (rows[i].Time - rows[i - 1].Time).TotalHours;
-                if (dv > 0 && dt > 0 && dt < 12) { consumed += dv; hours += dt; }
+                if (dv > 0 && dv < t.Capacity * 0.15 && dt > 0 && dt < 12) { consumed += dv; hours += dt; }
             }
-            t.UpdateForecast(hours > 0.05 ? consumed / hours : 0);
+            t.UpdateForecast(hours >= 1.0 ? consumed / hours : 0);
         }
         _lastForecastUpdate = DateTime.Now;
     }

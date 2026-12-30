@@ -4,7 +4,7 @@
         xmlns:v="clr-namespace:TankMonitor.Views"
         Title="سامانه پایش مخازن سوخت" Width="1340" Height="850" MinWidth="680" MinHeight="520"
         WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft" Icon="Assets/app.ico"
-        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True"
         FontFamily="{StaticResource AppFont}" FontSize="14" Foreground="{StaticResource Ink}" Background="{StaticResource Bg}">
     <DockPanel>
         <!-- Responsive Modern Header -->
@@ -75,8 +75,20 @@
                         <TextBlock Text="{Binding ConsoleLabel}" Foreground="#CBD5E1" FontSize="12" VerticalAlignment="Center" />
                     </Border>
 
-                    <Button Content="شروع پایش" Command="{Binding StartCommand}" Style="{StaticResource SuccessBtn}" MinHeight="32" Padding="14,4" />
-                    <Button Content="توقف" Command="{Binding StopCommand}" Style="{StaticResource DangerBtn}" MinHeight="32" Padding="14,4" />
+                    <Button Content="شروع پایش" Command="{Binding StartCommand}" MinHeight="32" Padding="16,4">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SuccessBtn}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMonitoring}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="توقف پایش" Command="{Binding StopCommand}" Style="{StaticResource DangerBtn}" MinHeight="32" Padding="16,4"
+                            Visibility="{Binding IsMonitoring, Converter={StaticResource BoolToVis}}" />
                 </WrapPanel>
             </Grid>
         </Border>

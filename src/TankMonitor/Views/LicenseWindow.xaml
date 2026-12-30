@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="فعال‌سازی سامانه پایش مخازن" Width="540" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft"
-        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True"
         FontFamily="{StaticResource AppFont}" FontSize="14" Foreground="{StaticResource Ink}" Background="{StaticResource Bg}">
     <Border Style="{StaticResource CardBorder}" Margin="20">
         <StackPanel>
