@@ -18,6 +18,7 @@
                     <Button Content="دریافت از کنسول" Command="{Binding FetchCommand}" Margin="0,4,6,4" />
                     <Button Content="ذخیره اطلاعات راننده" Command="{Binding SaveCommand}" Style="{StaticResource Secondary}" Margin="0,4,6,4" />
                     <Button Content="خروجی PDF" Command="{Binding ExportPdfCommand}" Style="{StaticResource SuccessBtn}" Margin="0,4,6,4" />
+                    <Button Content="خروجی Excel" Command="{Binding ExportExcelCommand}" Style="{StaticResource Secondary}" Margin="0,4,6,4" />
                     <Button Content="پیش‌نمایش و چاپ" Command="{Binding PrintCommand}" Style="{StaticResource Secondary}" Margin="0,4,12,4" />
                     <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,4" Foreground="{StaticResource Accent}" FontWeight="Medium" />
                 </WrapPanel>

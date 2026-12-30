@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,6 +17,8 @@ public partial class MainViewModel : ObservableObject
 {
     private ITankConsole? _console;
     private Poller? _poller;
+    private DateTime _lastForecastUpdate = DateTime.MinValue;
+    private DateTime _lastBackupCheck = DateTime.MinValue;
 
     public Db Db { get; }
     public AppSettings Settings { get; private set; }
@@ -24,8 +27,12 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<LogEntry> Log { get; } = [];
     public DeliveriesViewModel Deliveries { get; }
     public ReportsViewModel Reports { get; }
+    public ChartsViewModel Charts { get; }
+    public ReconciliationViewModel Reconciliation { get; }
     public SettingsViewModel SettingsPage { get; }
     public SimulatorViewModel Simulator { get; }
+
+    public event Action<string, string>? CriticalAlarmRaised;
 
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(StopCommand))] private bool _isMonitoring;
     [ObservableProperty] private string _clock = "";
@@ -46,7 +53,17 @@ public partial class MainViewModel : ObservableObject
 #endif
 
     public bool IsSimulatorMode => ShowSimulator && Settings.UseSimulator;
-    public string ConsoleLabel => IsSimulatorMode ? "حالت شبیه‌ساز" : $"{Settings.PortName} | {Settings.BaudRate}";
+
+    public string ConsoleLabel
+    {
+        get
+        {
+            if (IsSimulatorMode) return "حالت شبیه‌ساز";
+            if (Settings.Console == ConsoleModel.ModbusTcp || (Settings.Console != ConsoleModel.ModbusRtu && Settings.Connection == ConnectionMode.Tcp))
+                return $"TCP | {Settings.TcpHost}:{Settings.TcpPort}";
+            return $"{Settings.PortName} | {Settings.BaudRate}";
+        }
+    }
 
     public MainViewModel(Db db, AppSettings settings, string customer)
     {
@@ -56,6 +73,8 @@ public partial class MainViewModel : ObservableObject
         Simulator = new SimulatorViewModel(this);
         Deliveries = new DeliveriesViewModel(this);
         Reports = new ReportsViewModel(this);
+        Charts = new ChartsViewModel(this);
+        Reconciliation = new ReconciliationViewModel(this);
         SettingsPage = new SettingsViewModel(this);
         BuildTanks();
 
@@ -78,6 +97,7 @@ public partial class MainViewModel : ObservableObject
             if (latest.TryGetValue(t.Number, out var r)) { vm.Update(r); vm.IsStale = true; }
             Tanks.Add(vm);
         }
+        UpdateForecasts();
         UpdateKpis();
     }
 
@@ -87,7 +107,26 @@ public partial class MainViewModel : ObservableObject
         TotalCapacity = Tanks.Sum(t => t.Capacity);
         TotalUllage = Tanks.Sum(t => t.Ullage);
         OverallPercent = TotalCapacity > 0 ? Math.Clamp(TotalVolume / TotalCapacity * 100.0, 0, 100) : 0;
-        AlertCount = Tanks.Count(t => t.HasError || t.IsStale);
+        AlertCount = Tanks.Count(t => t.HasError || t.IsStale || t.HasAlarm);
+    }
+
+    private void UpdateForecasts()
+    {
+        var from = DateTime.Now.AddHours(-48);
+        var to = DateTime.Now.AddMinutes(1);
+        foreach (var t in Tanks)
+        {
+            var rows = Db.Readings(from, to, t.Number);
+            double consumed = 0, hours = 0;
+            for (int i = 1; i < rows.Count; i++)
+            {
+                double dv = rows[i - 1].Volume - rows[i].Volume;
+                double dt = (rows[i].Time - rows[i - 1].Time).TotalHours;
+                if (dv > 0 && dt > 0 && dt < 12) { consumed += dv; hours += dt; }
+            }
+            t.UpdateForecast(hours > 0.05 ? consumed / hours : 0);
+        }
+        _lastForecastUpdate = DateTime.Now;
     }
 
     private void Tick()
@@ -97,7 +136,27 @@ public partial class MainViewModel : ObservableObject
         Today = $"{Shamsi.DayName(now)} {Shamsi.Date(now)}";
         var staleAfter = TimeSpan.FromSeconds(Settings.PollSeconds * 3 + 30);
         foreach (var t in Tanks) t.IsStale = t.LastTime is not { } last || now - last > staleAfter;
-        AlertCount = Tanks.Count(t => t.HasError || t.IsStale);
+        AlertCount = Tanks.Count(t => t.HasError || t.IsStale || t.HasAlarm);
+
+        if ((now - _lastForecastUpdate).TotalMinutes >= 15)
+            UpdateForecasts();
+
+        if (Settings.BackupEnabled && (now - _lastBackupCheck).TotalMinutes >= 30)
+        {
+            _lastBackupCheck = now;
+            if (BackupService.NeedsDailyBackup(Settings.BackupDirectory))
+            {
+                try
+                {
+                    var file = BackupService.RunBackup(Db, Settings.BackupDirectory, Settings.BackupRetentionDays);
+                    AddLog($"پشتیبان خودکار ذخیره شد: {System.IO.Path.GetFileName(file)}");
+                }
+                catch (Exception ex)
+                {
+                    AddLog($"خطا در پشتیبان‌گیری خودکار: {ex.Message}", true);
+                }
+            }
+        }
     }
 
     /// <summary>The console connection, opened on demand (deliveries can be fetched while monitoring is stopped).</summary>
@@ -107,17 +166,8 @@ public partial class MainViewModel : ObservableObject
         {
             if (_console == null)
             {
-                if (IsSimulatorMode)
-                {
-                    var sim = new SimulatorConsole(Settings.Tanks);
-                    _console = sim;
-                    Simulator.Attach(sim);
-                }
-                else
-                {
-                    _console = new SerialConsole(Settings);
-                    Simulator.Attach(null);
-                }
+                _console = ConsoleFactory.Create(Settings, IsSimulatorMode);
+                Simulator.Attach(_console as SimulatorConsole);
             }
             return _console;
         }
@@ -136,15 +186,22 @@ public partial class MainViewModel : ObservableObject
             var t = Tanks.FirstOrDefault(x => x.Number == r.Tank);
             if (t == null) return;
             if (t.HasError) AddLog($"ارتباط با {t.Name} برقرار شد");
-            t.Update(r);
+            var alarms = t.Update(r);
+            foreach (var a in alarms)
+            {
+                Db.InsertAlarm(DateTime.Now, t.Number, a.Type, a.Severity, a.Message, a.Value);
+                AddLog($"[{a.Severity}] {t.Name}: {a.Message}", isError: true);
+                if (Settings.AudibleAlarms) SystemSounds.Exclamation.Play();
+                if (a.Severity == "بحرانی") CriticalAlarmRaised?.Invoke(t.Name, a.Message);
+            }
             UpdateKpis();
-            if (Settings.UseSimulator) Simulator.SyncSnapshots();
+            if (IsSimulatorMode) Simulator.SyncSnapshots();
         };
         _poller.Failed += (tank, msg) =>
         {
             var t = Tanks.FirstOrDefault(x => x.Number == tank);
             if (t == null) return;
-            if (t.Error != msg) AddLog($"{t.Name}: {msg}", true); // log only changes, not every retry
+            if (t.Error != msg) AddLog($"{t.Name}: {msg}", true);
             t.Error = msg;
             UpdateKpis();
         };
@@ -170,6 +227,7 @@ public partial class MainViewModel : ObservableObject
 
     public void EnableSimulatorMode()
     {
+        if (!ShowSimulator) return;
         var updated = Settings.Clone();
         updated.UseSimulator = true;
         updated.PollSeconds = Math.Min(updated.PollSeconds, 3);
@@ -187,11 +245,14 @@ public partial class MainViewModel : ObservableObject
         _console = null;
         s.Save(AppPaths.Settings);
         Settings = s;
+        StartupHelper.SetStartWithWindows(s.StartWithWindows);
         BuildTanks();
         OnPropertyChanged(nameof(ConsoleLabel));
         OnPropertyChanged(nameof(IsSimulatorMode));
         Deliveries.RefreshTankOptions();
         Reports.RefreshTankOptions();
+        Charts.RefreshTankOptions();
+        Reconciliation.RefreshTankOptions();
         AddLog("تنظیمات ذخیره شد");
         if (wasMonitoring) Start();
     }

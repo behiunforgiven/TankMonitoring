@@ -1,0 +1,100 @@
+<UserControl x:Class="TankMonitor.Views.ReconciliationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <!-- Entry Form Card -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Left" Content="بارگذاری خودکار مقادیر امروز" Command="{Binding AutoFillTodayCommand}" Style="{StaticResource Secondary}" MinHeight="32" />
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="ثبت مغایرت‌گیری شیفتی / روزانه (مقایسه مخزن با توتالایزر نازل‌ها)" Margin="0" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Margin="0,4,14,4" Width="180">
+                        <TextBlock Style="{StaticResource Caption}" Text="مخزن" FontSize="12" Margin="0,0,0,4" />
+                        <ComboBox ItemsSource="{Binding TankOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding SelectedTank}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,14,4" Width="130">
+                        <TextBlock Style="{StaticResource Caption}" Text="عنوان شیفت" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding ShiftName, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,14,4" Width="125">
+                        <TextBlock Style="{StaticResource Caption}" Text="موجودی اول دوره (لیتر)" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding OpeningVolume, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,14,4" Width="120">
+                        <TextBlock Style="{StaticResource Caption}" Text="تحویل‌ها (لیتر)" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding DeliveriesVolume, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,14,4" Width="125">
+                        <TextBlock Style="{StaticResource Caption}" Text="موجودی پایان دوره (لیتر)" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding ClosingVolume, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,14,4" Width="135">
+                        <TextBlock Style="{StaticResource Caption}" Text="فروش نازل‌ها (توتالایزر)" FontSize="12" Margin="0,0,0,4" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+                        <TextBox Text="{Binding DispenserSales, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Margin="0,4,14,4" Width="180">
+                        <TextBlock Style="{StaticResource Caption}" Text="توضیحات" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </WrapPanel>
+
+                <!-- Live Calculated Summary Bar -->
+                <Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+                    <WrapPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Margin="0,2,24,2" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Caption}" Text="فروش محاسبه‌شده مخزن:" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding TankSales, StringFormat='{}{0:N0} لیتر'}" FontWeight="Bold" FontSize="15" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,2,24,2" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Caption}" Text="کسری / اضافه‌ریزی (مغایرت):" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding Variance, StringFormat='+#,0;-#,0;0 لیتر'}" FontWeight="Bold" FontSize="16" Foreground="{StaticResource Accent}" />
+                        </StackPanel>
+                        <Button Content="ثبت مغایرت‌گیری" Command="{Binding SaveShiftCommand}" Style="{StaticResource SuccessBtn}" Margin="0,2,10,2" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Saved History Table -->
+        <Border Style="{StaticResource CardBorder}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="سوابق مغایرت‌گیری" Margin="0,0,20,0" VerticalAlignment="Center" />
+                    <TextBlock Style="{StaticResource Caption}" Text="روزهای اخیر:" Margin="0,0,6,0" />
+                    <TextBox Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" Width="64" HorizontalContentAlignment="Center" Margin="0,0,12,0" />
+                    <Button Content="خروجی PDF" Command="{Binding ExportPdfCommand}" Style="{StaticResource SuccessBtn}" />
+                    <Button Content="خروجی Excel" Command="{Binding ExportExcelCommand}" Style="{StaticResource Secondary}" />
+                    <Button Content="پیش‌نمایش و چاپ" Command="{Binding PrintCommand}" Style="{StaticResource Secondary}" />
+                </WrapPanel>
+
+                <DataGrid ItemsSource="{Binding History}" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="تاریخ" Binding="{Binding ShamsiDate}" MinWidth="95" />
+                        <DataGridTextColumn Header="شیفت" Binding="{Binding ShiftName}" MinWidth="100" />
+                        <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" MinWidth="60" />
+                        <DataGridTextColumn Header="اول دوره" Binding="{Binding OpeningVolume, StringFormat=N0}" MinWidth="90" />
+                        <DataGridTextColumn Header="تحویل‌ها" Binding="{Binding DeliveriesVolume, StringFormat=N0}" MinWidth="85" />
+                        <DataGridTextColumn Header="پایان دوره" Binding="{Binding ClosingVolume, StringFormat=N0}" MinWidth="90" />
+                        <DataGridTextColumn Header="فروش مخزن" Binding="{Binding TankSales, StringFormat=N0}" FontWeight="SemiBold" MinWidth="90" />
+                        <DataGridTextColumn Header="فروش نازل‌ها" Binding="{Binding DispenserSales, StringFormat=N0}" MinWidth="95" />
+                        <DataGridTextColumn Header="مغایرت (لیتر)" Binding="{Binding Variance, StringFormat='+#,0;-#,0;0'}" FontWeight="Bold" MinWidth="95" />
+                        <DataGridTextColumn Header="توضیحات" Binding="{Binding Notes}" Width="*" MinWidth="100" />
+                        <DataGridTemplateColumn Width="68">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="حذف" Style="{StaticResource DangerBtn}" Padding="8,2" MinHeight="26" Margin="2"
+                                            Command="{Binding DataContext.DeleteShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

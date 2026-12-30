@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="..\TankMonitor\Core\AppSettings.cs" Link="Core\AppSettings.cs" />
     <Compile Include="..\TankMonitor\Core\TankConsole.cs" Link="Core\TankConsole.cs" />
+    <Compile Include="..\TankMonitor\Core\ModbusConsole.cs" Link="Core\ModbusConsole.cs" />
     <Compile Include="..\TankMonitor\Core\TlsProtocol.cs" Link="Core\TlsProtocol.cs" />
     <Compile Include="..\TankMonitor\Core\SimulatorConsole.cs" Link="Core\SimulatorConsole.cs" />
   </ItemGroup>

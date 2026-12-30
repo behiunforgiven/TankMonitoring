@@ -6,7 +6,18 @@ using System.Text.Json.Serialization;
 namespace TankMonitor.Core;
 
 public enum FuelType { Gasoline, Diesel, Super }
-public enum ConsoleModel { VeederRootTls, OpwITouch }
+
+public enum ConsoleModel
+{
+    VeederRootTls,
+    OpwITouch,
+    FafnirVisy,
+    FranklinEvo,
+    ModbusRtu,
+    ModbusTcp,
+}
+
+public enum ConnectionMode { Serial, Tcp }
 
 public sealed class TankConfig
 {
@@ -14,24 +25,57 @@ public sealed class TankConfig
     public string Name { get; set; } = "";
     public FuelType Fuel { get; set; }
     public double Capacity { get; set; } = 20000;
+
+    // Per-tank alarm thresholds
+    public double LowLevelPercent { get; set; } = 15;
+    public double HighLevelPercent { get; set; } = 92;
+    public double MaxWaterMm { get; set; } = 15;
+    public double SuddenDropLiters { get; set; } = 500;
 }
 
 public sealed class AppSettings
 {
     public ConsoleModel Console { get; set; } = ConsoleModel.VeederRootTls;
+    public ConnectionMode Connection { get; set; } = ConnectionMode.Serial;
     public bool UseSimulator { get; set; }
+
+    // Serial settings (Veeder-Root factory default: 9600, 7, Odd, 1)
     public string PortName { get; set; } = "COM1";
-    // Veeder-Root factory default: 9600 baud, 7 data bits, odd parity, 1 stop bit.
     public int BaudRate { get; set; } = 9600;
     public int DataBits { get; set; } = 7;
     public Parity Parity { get; set; } = Parity.Odd;
     public StopBits StopBits { get; set; } = StopBits.One;
     public Handshake Handshake { get; set; } = Handshake.None;
+
+    // TCP/IP settings (Ethernet consoles or Moxa NPort serial-to-Ethernet converters)
+    public string TcpHost { get; set; } = "192.168.1.100";
+    public int TcpPort { get; set; } = 10001;
+
+    // Optional 6-character Veeder-Root RS-232/TCP port security code
+    public string SecurityCode { get; set; } = "";
+
+    // Modbus RTU / TCP register mapping (for domestic Iranian ATG consoles & PLCs)
+    public byte ModbusUnitId { get; set; } = 1;
+    public bool ModbusUseInputRegisters { get; set; }
+    public ushort ModbusBaseRegister { get; set; } = 0;
+    public ushort ModbusTankStride { get; set; } = 10; // 5 IEEE-754 floats (Volume, TcVolume, Height, Water, Temp)
+
+    // Timing
     public int TimeoutMs { get; set; } = 3000;
     /// <summary>How often tanks are read for the live display.</summary>
     public int PollSeconds { get; set; } = 10;
     /// <summary>How often a reading is stored in history, per tank (keeps the database small).</summary>
     public int SaveMinutes { get; set; } = 5;
+
+    // Operations & Security
+    public bool AudibleAlarms { get; set; } = true;
+    public bool MinimizeToTray { get; set; } = true;
+    public bool StartWithWindows { get; set; }
+    public bool BackupEnabled { get; set; }
+    public string BackupDirectory { get; set; } = "";
+    public int BackupRetentionDays { get; set; } = 30;
+    public string SettingsPinHash { get; set; } = "";
+
     public List<TankConfig> Tanks { get; set; } =
     [
         new() { Number = 1, Name = "مخزن بنزین", Fuel = FuelType.Gasoline },

@@ -105,4 +105,11 @@ public partial class DeliveriesViewModel : ObservableObject
         var (title, subtitle, headers, data) = BuildReport();
         ReportPrinter.ExportPdf(title, subtitle, headers, data);
     }
+
+    [RelayCommand]
+    private void ExportExcel()
+    {
+        var (title, subtitle, headers, data) = BuildReport();
+        ReportExporter.ExportExcel(title, subtitle, headers, data);
+    }
 }

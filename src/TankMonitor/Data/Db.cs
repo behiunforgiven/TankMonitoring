@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using Microsoft.Data.Sqlite;
 using TankMonitor.Core;
 
@@ -37,6 +38,28 @@ public sealed class DeliveryRow
     public string ShamsiEnd => Shamsi.DateTime(End);
 }
 
+public sealed record AlarmRow(long Id, DateTime Time, int Tank, string Type, string Severity, string Message, double Value)
+{
+    public string ShamsiTime => Shamsi.DateTime(Time) + Time.ToString(":ss");
+}
+
+public sealed class ShiftRow
+{
+    public long Id { get; init; }
+    public DateTime ShiftDate { get; init; }
+    public string ShiftName { get; init; } = "";
+    public int Tank { get; init; }
+    public double OpeningVolume { get; init; }
+    public double DeliveriesVolume { get; init; }
+    public double ClosingVolume { get; init; }
+    public double DispenserSales { get; init; }
+    public string Notes { get; init; } = "";
+
+    public double TankSales => OpeningVolume + DeliveriesVolume - ClosingVolume;
+    public double Variance => DispenserSales - TankSales;
+    public string ShamsiDate => Shamsi.Date(ShiftDate);
+}
+
 /// <summary>SQLite storage. Used from the UI thread only; all SQL is parameterized.</summary>
 public sealed class Db : IDisposable
 {
@@ -63,6 +86,15 @@ public sealed class Db : IDisposable
                 StartWater REAL, EndWater REAL, StartTemp REAL, EndTemp REAL, StartHeight REAL, EndHeight REAL,
                 Driver TEXT NOT NULL DEFAULT '', TruckNo TEXT NOT NULL DEFAULT '', TruckVolume TEXT NOT NULL DEFAULT '',
                 UNIQUE(Tank, Start, End));
+            CREATE TABLE IF NOT EXISTS Alarms(
+                Id INTEGER PRIMARY KEY, Time TEXT NOT NULL, Tank INTEGER NOT NULL,
+                Type TEXT NOT NULL, Severity TEXT NOT NULL, Message TEXT NOT NULL, Value REAL NOT NULL DEFAULT 0);
+            CREATE INDEX IF NOT EXISTS IX_Alarms_Time ON Alarms(Time);
+            CREATE TABLE IF NOT EXISTS Shifts(
+                Id INTEGER PRIMARY KEY, ShiftDate TEXT NOT NULL, ShiftName TEXT NOT NULL, Tank INTEGER NOT NULL,
+                OpeningVolume REAL NOT NULL, DeliveriesVolume REAL NOT NULL, ClosingVolume REAL NOT NULL,
+                DispenserSales REAL NOT NULL, Notes TEXT NOT NULL DEFAULT '');
+            CREATE INDEX IF NOT EXISTS IX_Shifts_Date ON Shifts(ShiftDate);
             """);
     }
 
@@ -133,14 +165,11 @@ public sealed class Db : IDisposable
 
     public List<DeliveryRow> Deliveries(DateTime from, int? tank) => Query(
         "SELECT * FROM Deliveries WHERE Start >= @f AND (@k IS NULL OR Tank = @k) ORDER BY Start DESC",
-        r => new DeliveryRow
-        {
-            Id = r.GetInt64(0), Tank = r.GetInt32(1), Start = Parse(r.GetString(2)), End = Parse(r.GetString(3)),
-            StartVolume = r.GetDouble(4), EndVolume = r.GetDouble(5), StartTcVolume = r.GetDouble(6), EndTcVolume = r.GetDouble(7),
-            StartWater = r.GetDouble(8), EndWater = r.GetDouble(9), StartTemp = r.GetDouble(10), EndTemp = r.GetDouble(11),
-            StartHeight = r.GetDouble(12), EndHeight = r.GetDouble(13),
-            Driver = r.GetString(14), TruckNo = r.GetString(15), TruckVolume = r.GetString(16),
-        }, ("@f", Fmt(from)), ("@k", tank));
+        ReadDelivery, ("@f", Fmt(from)), ("@k", tank));
+
+    public List<DeliveryRow> DeliveriesInRange(DateTime from, DateTime to, int? tank) => Query(
+        "SELECT * FROM Deliveries WHERE Start >= @f AND Start < @to AND (@k IS NULL OR Tank = @k) ORDER BY Start DESC",
+        ReadDelivery, ("@f", Fmt(from)), ("@to", Fmt(to)), ("@k", tank));
 
     public void UpdateDeliveryInfo(DeliveryRow d) => Exec(
         "UPDATE Deliveries SET Driver=@d, TruckNo=@n, TruckVolume=@v WHERE Id=@id",
@@ -153,8 +182,53 @@ public sealed class Db : IDisposable
         tx.Commit();
     }
 
+    public void InsertAlarm(DateTime time, int tank, string type, string severity, string message, double value = 0) => Exec(
+        "INSERT INTO Alarms(Time,Tank,Type,Severity,Message,Value) VALUES(@t,@k,@tp,@sev,@msg,@val)",
+        ("@t", Fmt(time)), ("@k", tank), ("@tp", type), ("@sev", severity), ("@msg", message), ("@val", value));
+
+    public List<AlarmRow> Alarms(DateTime from, DateTime to, int? tank) => Query(
+        "SELECT * FROM Alarms WHERE Time >= @f AND Time < @to AND (@k IS NULL OR Tank = @k) ORDER BY Time DESC",
+        r => new AlarmRow(r.GetInt64(0), Parse(r.GetString(1)), r.GetInt32(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetDouble(6)),
+        ("@f", Fmt(from)), ("@to", Fmt(to)), ("@k", tank));
+
+    public void AddShift(ShiftRow s) => Exec("""
+        INSERT INTO Shifts(ShiftDate,ShiftName,Tank,OpeningVolume,DeliveriesVolume,ClosingVolume,DispenserSales,Notes)
+        VALUES(@d,@n,@k,@ov,@dv,@cv,@ds,@notes)
+        """, ("@d", Fmt(s.ShiftDate)), ("@n", s.ShiftName), ("@k", s.Tank), ("@ov", s.OpeningVolume),
+        ("@dv", s.DeliveriesVolume), ("@cv", s.ClosingVolume), ("@ds", s.DispenserSales), ("@notes", s.Notes ?? ""));
+
+    public List<ShiftRow> Shifts(DateTime from, DateTime to, int? tank) => Query(
+        "SELECT * FROM Shifts WHERE ShiftDate >= @f AND ShiftDate < @to AND (@k IS NULL OR Tank = @k) ORDER BY ShiftDate DESC, Id DESC",
+        r => new ShiftRow
+        {
+            Id = r.GetInt64(0), ShiftDate = Parse(r.GetString(1)), ShiftName = r.GetString(2), Tank = r.GetInt32(3),
+            OpeningVolume = r.GetDouble(4), DeliveriesVolume = r.GetDouble(5), ClosingVolume = r.GetDouble(6),
+            DispenserSales = r.GetDouble(7), Notes = r.GetString(8),
+        }, ("@f", Fmt(from)), ("@to", Fmt(to)), ("@k", tank));
+
+    public void DeleteShift(long id) => Exec("DELETE FROM Shifts WHERE Id=@id", ("@id", id));
+
+    /// <summary>Creates a consistent online SQLite backup while the database is open and in use.</summary>
+    public void BackupTo(string destPath)
+    {
+        var dir = Path.GetDirectoryName(destPath);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        using var dest = new SqliteConnection($"Data Source={destPath}");
+        dest.Open();
+        _c.BackupDatabase(dest);
+    }
+
     private static ReadingRow ReadReading(SqliteDataReader r) => new(r.GetInt64(0), Parse(r.GetString(1)), r.GetInt32(2),
         r.GetDouble(3), r.GetDouble(4), r.GetDouble(5), r.GetDouble(6), r.GetDouble(7), r.GetDouble(8), r.GetDouble(9));
+
+    private static DeliveryRow ReadDelivery(SqliteDataReader r) => new()
+    {
+        Id = r.GetInt64(0), Tank = r.GetInt32(1), Start = Parse(r.GetString(2)), End = Parse(r.GetString(3)),
+        StartVolume = r.GetDouble(4), EndVolume = r.GetDouble(5), StartTcVolume = r.GetDouble(6), EndTcVolume = r.GetDouble(7),
+        StartWater = r.GetDouble(8), EndWater = r.GetDouble(9), StartTemp = r.GetDouble(10), EndTemp = r.GetDouble(11),
+        StartHeight = r.GetDouble(12), EndHeight = r.GetDouble(13),
+        Driver = r.GetString(14), TruckNo = r.GetString(15), TruckVolume = r.GetString(16),
+    };
 
     private static string Fmt(DateTime t) => t.ToString(TimeFormat, CultureInfo.InvariantCulture);
     private static DateTime Parse(string s) => DateTime.ParseExact(s, TimeFormat, CultureInfo.InvariantCulture);

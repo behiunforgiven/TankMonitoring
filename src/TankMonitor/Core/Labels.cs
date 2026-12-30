@@ -16,8 +16,18 @@ public static class Labels
 
     public static readonly Option<ConsoleModel>[] Consoles =
     [
-        new(ConsoleModel.VeederRootTls, "Veeder-Root TLS"),
-        new(ConsoleModel.OpwITouch, "OPW iTouch"),
+        new(ConsoleModel.VeederRootTls, "Veeder-Root TLS (300/350/450/TLS-2)"),
+        new(ConsoleModel.OpwITouch, "OPW SiteSentinel iTouch / Integra"),
+        new(ConsoleModel.FafnirVisy, "Fafnir VISY-Command / VISY-X"),
+        new(ConsoleModel.FranklinEvo, "Franklin Fueling EVO / TS-550"),
+        new(ConsoleModel.ModbusRtu, "Modbus RTU (کنسول‌های ایرانی / RS-485)"),
+        new(ConsoleModel.ModbusTcp, "Modbus TCP (شبکه / PLC)"),
+    ];
+
+    public static readonly Option<ConnectionMode>[] Connections =
+    [
+        new(ConnectionMode.Serial, "پورت سریال (RS-232 / RS-485)"),
+        new(ConnectionMode.Tcp, "شبکه (TCP/IP / مبدل Moxa)"),
     ];
 
     public static string Fuel(FuelType f) => Fuels.First(o => o.Value == f).Label;

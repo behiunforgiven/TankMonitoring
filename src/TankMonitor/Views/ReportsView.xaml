@@ -5,39 +5,70 @@
     <Border Style="{StaticResource CardBorder}">
         <DockPanel>
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-                <TextBlock Style="{StaticResource SectionTitle}" Text="گزارش‌های موجودی و تاریخچه" Margin="0,0,0,10" />
+                <TextBlock Style="{StaticResource SectionTitle}" Text="گزارش‌های موجودی، بارنامه و هشدارها" Margin="0,0,0,10" />
                 <WrapPanel VerticalAlignment="Center">
                     <ComboBox ItemsSource="{x:Static vm:ReportsViewModel.Kinds}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                              SelectedValue="{Binding DailySummary}" MinWidth="240" Margin="0,4,14,4" />
+                              SelectedValue="{Binding Kind}" MinWidth="250" Margin="0,4,14,4" />
                     <StackPanel Orientation="Horizontal" Margin="0,4,14,4" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource Caption}" Text="مخزن:" Margin="0,0,8,0" />
                         <ComboBox ItemsSource="{Binding TankOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding SelectedTank}" MinWidth="180" />
+                                  SelectedValue="{Binding SelectedTank}" MinWidth="170" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,4,14,4" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource Caption}" Text="روزهای اخیر:" Margin="0,0,8,0" />
-                        <TextBox Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" Width="68" HorizontalContentAlignment="Center" />
+                        <TextBox Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" Width="64" HorizontalContentAlignment="Center" />
                     </StackPanel>
                     <Button Content="نمایش گزارش" Command="{Binding ShowCommand}" Margin="0,4,6,4" />
                     <Button Content="خروجی PDF" Command="{Binding ExportPdfCommand}" Style="{StaticResource SuccessBtn}" Margin="0,4,6,4" />
+                    <Button Content="خروجی Excel" Command="{Binding ExportExcelCommand}" Style="{StaticResource Secondary}" Margin="0,4,6,4" />
                     <Button Content="پیش‌نمایش و چاپ" Command="{Binding PrintCommand}" Style="{StaticResource Secondary}" Margin="0,4,12,4" />
                     <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,4" Foreground="{StaticResource Accent}" FontWeight="Medium" />
                 </WrapPanel>
             </StackPanel>
 
-            <DataGrid ItemsSource="{Binding Rows}" IsReadOnly="True">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="زمان" Binding="{Binding ShamsiTime}" MinWidth="135" />
-                    <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" MinWidth="65" />
-                    <DataGridTextColumn Header="حجم (لیتر)" Binding="{Binding Volume, StringFormat=N0}" FontWeight="Bold" MinWidth="105" />
-                    <DataGridTextColumn Header="حجم استاندارد" Binding="{Binding TcVolume, StringFormat=N0}" MinWidth="105" />
-                    <DataGridTextColumn Header="فضای خالی" Binding="{Binding Ullage, StringFormat=N0}" MinWidth="100" />
-                    <DataGridTextColumn Header="ارتفاع سوخت" Binding="{Binding Height, StringFormat=N1}" MinWidth="95" />
-                    <DataGridTextColumn Header="ارتفاع آب" Binding="{Binding Water, StringFormat=N1}" MinWidth="90" />
-                    <DataGridTextColumn Header="حجم آب" Binding="{Binding WaterVolume, StringFormat=N0}" MinWidth="90" />
-                    <DataGridTextColumn Header="دما °C" Binding="{Binding Temp, StringFormat=N1}" Width="*" MinWidth="75" />
-                </DataGrid.Columns>
-            </DataGrid>
+            <Grid>
+                <!-- Inventory Readings Grid -->
+                <DataGrid ItemsSource="{Binding Rows}" IsReadOnly="True"
+                          Visibility="{Binding IsReadingReport, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="زمان" Binding="{Binding ShamsiTime}" MinWidth="135" />
+                        <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" MinWidth="65" />
+                        <DataGridTextColumn Header="حجم (لیتر)" Binding="{Binding Volume, StringFormat=N0}" FontWeight="Bold" MinWidth="105" />
+                        <DataGridTextColumn Header="حجم استاندارد" Binding="{Binding TcVolume, StringFormat=N0}" MinWidth="105" />
+                        <DataGridTextColumn Header="فضای خالی" Binding="{Binding Ullage, StringFormat=N0}" MinWidth="100" />
+                        <DataGridTextColumn Header="ارتفاع سوخت" Binding="{Binding Height, StringFormat=N1}" MinWidth="95" />
+                        <DataGridTextColumn Header="ارتفاع آب" Binding="{Binding Water, StringFormat=N1}" MinWidth="90" />
+                        <DataGridTextColumn Header="حجم آب" Binding="{Binding WaterVolume, StringFormat=N0}" MinWidth="90" />
+                        <DataGridTextColumn Header="دما °C" Binding="{Binding Temp, StringFormat=N1}" Width="*" MinWidth="75" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Delivery Variance Summary Grid -->
+                <DataGrid ItemsSource="{Binding VarianceRows}" IsReadOnly="True"
+                          Visibility="{Binding IsVarianceReport, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="مخزن" Binding="{Binding TankName}" MinWidth="130" />
+                        <DataGridTextColumn Header="نوع سوخت" Binding="{Binding FuelLabel}" MinWidth="100" />
+                        <DataGridTextColumn Header="تعداد تحویل" Binding="{Binding DeliveryCount}" MinWidth="95" />
+                        <DataGridTextColumn Header="تحویل ظاهری (لیتر)" Binding="{Binding TotalGross, StringFormat=N0}" FontWeight="Bold" MinWidth="130" />
+                        <DataGridTextColumn Header="تحویل استاندارد TC" Binding="{Binding TotalTc, StringFormat=N0}" MinWidth="130" />
+                        <DataGridTextColumn Header="مجموع بارنامه" Binding="{Binding TotalManifest, StringFormat=N0}" MinWidth="120" />
+                        <DataGridTextColumn Header="مغایرت کل (لیتر)" Binding="{Binding TotalVariance, StringFormat='+#,0;-#,0;0'}" FontWeight="Bold" Width="*" MinWidth="120" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Alarm History Grid -->
+                <DataGrid ItemsSource="{Binding AlarmRows}" IsReadOnly="True"
+                          Visibility="{Binding IsAlarmReport, Converter={StaticResource BoolToVis}}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="زمان" Binding="{Binding ShamsiTime}" MinWidth="145" />
+                        <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" MinWidth="70" />
+                        <DataGridTextColumn Header="شدت" Binding="{Binding Severity}" FontWeight="Bold" MinWidth="85" />
+                        <DataGridTextColumn Header="نوع" Binding="{Binding Type}" MinWidth="110" />
+                        <DataGridTextColumn Header="شرح هشدار" Binding="{Binding Message}" Width="*" MinWidth="220" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
         </DockPanel>
     </Border>
 </UserControl>
