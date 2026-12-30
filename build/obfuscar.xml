@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Obfuscator>
+  <Var name="InPath" value="dist\publish" />
+  <Var name="OutPath" value="dist\obfuscated" />
+
+  <!-- Aggressive renaming of business logic, protocols, DB, and licensing -->
+  <Var name="KeepPublicApi" value="false" />
+  <Var name="HidePrivateApi" value="true" />
+  <Var name="HideStrings" value="true" />
+  <Var name="RenameProperties" value="true" />
+  <Var name="RenameEvents" value="true" />
+  <Var name="RenameFields" value="true" />
+  <Var name="ReuseNames" value="true" />
+  <Var name="UseUnicodeNames" value="false" />
+  <Var name="OptimizeMethods" value="true" />
+  <Var name="SuppressIldasm" value="true" />
+  <Var name="AnalyzeXaml" value="true" />
+
+  <Module file="$(InPath)\TankMonitor.dll">
+    <!-- WPF / BAML entrypoints and generated helpers -->
+    <SkipNamespace name="XamlGeneratedNamespace" />
+    <SkipNamespace name="TankMonitor.Views" />
+    <SkipNamespace name="TankMonitor.ViewModels" />
+    <SkipType name="TankMonitor.App" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.MainWindow" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+
+    <!-- JSON-serialized configuration models and enums (System.Text.Json + JsonStringEnumConverter) -->
+    <SkipType name="TankMonitor.Core.AppSettings" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.TankConfig" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.FuelType" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.ConsoleModel" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.ConnectionMode" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+
+    <!-- XAML-bound UI helper records and simulator view models -->
+    <SkipType name="TankMonitor.Core.Option*" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.SimFault" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.SimTankSnapshot" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Core.SimTrafficEntry" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+
+    <!-- WPF DataGrid-bound row models -->
+    <SkipType name="TankMonitor.Data.ReadingRow" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Data.DeliveryRow" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Data.AlarmRow" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+    <SkipType name="TankMonitor.Data.ShiftRow" skipFields="true" skipProperties="true" skipMethods="true" skipEvents="true" />
+  </Module>
+</Obfuscator>
