@@ -48,7 +48,9 @@ public sealed class SerialConsole(AppSettings s) : ITankConsole
             _port.Write([TlsProtocol.Soh], 0, 1);
             _port.Write(command);
 
-            var deadline = DateTime.UtcNow.AddMilliseconds(s.TimeoutMs * 2);
+            // Allow enough total time for long i202 multi-delivery replies at slow baud rates (e.g. 1200-2400 baud),
+            // while ReadTimeout still catches a silent/unresponsive console within TimeoutMs.
+            var deadline = DateTime.UtcNow.AddMilliseconds(Math.Max(s.TimeoutMs * 4, 15000));
             var sb = new StringBuilder();
             bool started = false;
             while (true)

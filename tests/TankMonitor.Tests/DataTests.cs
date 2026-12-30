@@ -53,6 +53,40 @@ public class DataTests : IDisposable
         Assert.Equal("9999FF1B", await sim.QueryAsync(TlsProtocol.InventoryCommand(4)));
     }
 
+    [Fact]
+    public void Batch_insert_handles_high_rate_writes()
+    {
+        var start = new DateTime(2025, 6, 1, 0, 0, 0);
+        var batch = Enumerable.Range(0, 2000).Select(i => (R((i % 4) + 1, 10000 + i), start.AddSeconds(i)));
+        _db.InsertReadings(batch);
+        var rows = _db.Readings(start, start.AddHours(1), null);
+        Assert.Equal(2000, rows.Count);
+    }
+
+    [Fact]
+    public void ReportPrinter_generates_valid_persian_pdf()
+    {
+        var pdf = Path.Combine(Path.GetTempPath(), $"tm-report-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            TankMonitor.Views.ReportPrinter.SavePdfToFile(
+                pdf,
+                "گزارش موجودی روزانه مخازن",
+                "۷ روز گذشته — جایگاه نمونه",
+                ["زمان", "مخزن", "حجم (لیتر)", "دما °C"],
+                [["1405/10/09 17:00", "مخزن بنزین", "18,500", "22.5"]]);
+
+            Assert.True(File.Exists(pdf));
+            var bytes = File.ReadAllBytes(pdf);
+            Assert.True(bytes.Length > 1000);
+            Assert.Equal("%PDF-", System.Text.Encoding.ASCII.GetString(bytes, 0, 5));
+        }
+        finally
+        {
+            if (File.Exists(pdf)) File.Delete(pdf);
+        }
+    }
+
     public void Dispose()
     {
         _db.Dispose();

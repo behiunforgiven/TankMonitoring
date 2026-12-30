@@ -5,7 +5,12 @@ namespace TankMonitor.Core;
 public sealed record TankReading(
     int Tank, DateTime ConsoleTime, char Product, int Status,
     float Volume, float TcVolume, float Ullage, float Height,
-    float Water, float Temp, float WaterVolume);
+    float Water, float Temp, float WaterVolume)
+{
+    public bool IsDeliveryInProgress => (Status & 0x0001) != 0;
+    public bool IsLeakTestInProgress => (Status & 0x0002) != 0;
+    public bool IsInvalidFuelHeight => (Status & 0x0004) != 0;
+}
 
 public sealed record DeliveryRecord(
     int Tank, DateTime Start, DateTime End,
@@ -14,6 +19,7 @@ public sealed record DeliveryRecord(
     float StartHeight, float EndHeight)
 {
     public float Delivered => EndVolume - StartVolume;
+    public float DeliveredTc => EndTcVolume - StartTcVolume;
 }
 
 public sealed class TlsException(string message) : Exception(message);
@@ -43,7 +49,7 @@ public static class TlsProtocol
         if (tt != tank) throw new TlsException($"Reply is for tank {tt}, expected {tank}");
         var product = r.Char();
         var status = r.Hex(4);
-        var n = r.Int(2);
+        var n = r.Hex(2);
         if (n < 6) throw new TlsException($"Only {n} inventory fields");
         var f = r.Floats(n);
         return new TankReading(tank, time, product, status,
@@ -68,7 +74,13 @@ public static class TlsProtocol
         {
             var start = r.Time();
             var end = r.Time();
-            var n = r.Int(2);
+            var rawN = r.TakeString(2);
+            // Veeder-Root TLS manual (576013-635) encodes NN in ASCII hex (e.g. "0A" = 10, "0C" = 12).
+            // Some third-party emulators send decimal "10" for 10 fields; handle both unambiguously.
+            int n = int.TryParse(rawN, NumberStyles.AllowHexSpecifier, null, out var hexN)
+                ? hexN : throw new TlsException("Bad number in reply");
+            if (rawN == "10" && r.Remaining < 16 * 8 + (count - i - 1) * 102 && r.Remaining >= 10 * 8)
+                n = 10;
             if (n < 10) throw new TlsException($"Only {n} delivery fields");
             var f = r.Floats(n);
             list.Add(new DeliveryRecord(tank, start, end, f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9]));
@@ -121,6 +133,9 @@ public static class TlsProtocol
             _pos += n;
             return span;
         }
+
+        public int Remaining => _s.Length - _pos;
+        public string TakeString(int n) => Take(n).ToString();
 
         public char Char() => Take(1)[0];
 

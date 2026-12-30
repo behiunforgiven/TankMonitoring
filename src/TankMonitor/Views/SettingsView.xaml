@@ -1,10 +1,12 @@
 <UserControl x:Class="TankMonitor.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:TankMonitor.ViewModels">
+             xmlns:vm="clr-namespace:TankMonitor.ViewModels"
+             SizeChanged="Settings_SizeChanged">
     <UserControl.Resources>
         <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
-            <Setter Property="Margin" Value="0,6,12,6" />
+            <Setter Property="Margin" Value="0,6,14,6" />
+            <Setter Property="FontSize" Value="13" />
         </Style>
         <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
             <Setter Property="Margin" Value="0,4" />
@@ -13,20 +15,33 @@
             <Setter Property="Margin" Value="0,4" />
         </Style>
     </UserControl.Resources>
-    <DockPanel>
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
-            <Button Content="ذخیره و اعمال" Command="{Binding SaveCommand}" />
-            <Button Content="بازگردانی" Command="{Binding RevertCommand}" Style="{StaticResource Secondary}" />
-        </StackPanel>
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="460" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
 
-            <Border Style="{StaticResource CardBorder}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <DockPanel>
+        <!-- Sticky Action Footer -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                CornerRadius="12" Padding="14,10" Margin="0,12,0,0" Effect="{StaticResource CardShadow}">
+            <WrapPanel>
+                <Button Content="ذخیره و اعمال تنظیمات" Command="{Binding SaveCommand}" />
+                <Button Content="بازگردانی تغییرات" Command="{Binding RevertCommand}" Style="{StaticResource Secondary}" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Responsive Two-Column / Single-Column Body -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid x:Name="LayoutGrid">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ColLeft" Width="*" />
+                    <ColumnDefinition x:Name="ColGap" Width="16" />
+                    <ColumnDefinition x:Name="ColRight" Width="1.35*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition x:Name="RowGap" Height="0" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Connection Settings Card -->
+                <Border x:Name="ConnectionCard" Grid.Row="0" Grid.Column="0" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
                     <Grid DataContext="{Binding Edit}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -36,17 +51,23 @@
                             <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
                             <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
                         </Grid.RowDefinitions>
+
                         <TextBlock Grid.ColumnSpan="2" Style="{StaticResource SectionTitle}" Text="اتصال به کنسول" />
 
                         <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="نوع کنسول" />
                         <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.Consoles}"
                                   DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Console}" />
 
-                        <CheckBox Grid.Row="2" Grid.Column="1" Margin="0,8" Content="حالت شبیه‌ساز (بدون سخت‌افزار)" IsChecked="{Binding UseSimulator}" />
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{StaticResource AccentSoft}" BorderBrush="#BFDBFE" BorderThickness="1"
+                                CornerRadius="8" Padding="12,8" Margin="0,8"
+                                Visibility="{Binding DataContext.ShowSimulator, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                            <CheckBox Content="حالت شبیه‌ساز (بدون نیاز به سخت‌افزار)" IsChecked="{Binding UseSimulator}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+                        </Border>
 
                         <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="پورت سریال" />
                         <DockPanel Grid.Row="3" Grid.Column="1">
-                            <Button DockPanel.Dock="Left" Content="↻" ToolTip="به‌روزرسانی فهرست پورت‌ها" Style="{StaticResource Secondary}" Padding="10,2"
+                            <Button DockPanel.Dock="Left" Content="↻" ToolTip="به‌روزرسانی فهرست پورت‌ها" Style="{StaticResource Secondary}"
+                                    Padding="12,2" Margin="6,4,0,4" MinHeight="34"
                                     Command="{Binding DataContext.RefreshPortsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ComboBox IsEditable="True" Text="{Binding PortName}" FlowDirection="LeftToRight"
                                       ItemsSource="{Binding DataContext.Ports, RelativeSource={RelativeSource AncestorType=UserControl}}" />
@@ -79,39 +100,40 @@
                         <StackPanel Grid.Row="12" Grid.ColumnSpan="2" Margin="0,12,0,0">
                             <Button HorizontalAlignment="Left" Content="همگام‌سازی OPW iTouch" Style="{StaticResource Secondary}"
                                     Command="{Binding DataContext.OpwSyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            <TextBlock Style="{StaticResource Caption}" FontSize="13" TextWrapping="Wrap" Margin="4,4,0,0"
+                            <TextBlock Style="{StaticResource Caption}" FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0"
                                        Text="فقط برای کنسول OPW، پس از ذخیره تنظیمات اتصال." />
                         </StackPanel>
                     </Grid>
-                </ScrollViewer>
-            </Border>
+                </Border>
 
-            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Left" Content="+ افزودن مخزن" Command="{Binding AddTankCommand}" Style="{StaticResource Secondary}" VerticalAlignment="Top" />
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="مخازن" />
+                <!-- Tanks Configuration Card -->
+                <Border x:Name="TanksCard" Grid.Row="0" Grid.Column="2" Style="{StaticResource CardBorder}" VerticalAlignment="Top">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button DockPanel.Dock="Left" Content="+ افزودن مخزن" Command="{Binding AddTankCommand}" Style="{StaticResource Secondary}" MinHeight="34" />
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="پیکربندی مخازن" Margin="0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding Tanks}" RowHeight="40" MinHeight="260">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="شماره در کنسول" Binding="{Binding Number}" Width="115" />
+                                <DataGridTextColumn Header="نام مخزن" Binding="{Binding Name}" Width="*" MinWidth="130" />
+                                <DataGridComboBoxColumn Header="نوع سوخت" ItemsSource="{x:Static vm:SettingsViewModel.Fuels}"
+                                                        DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValueBinding="{Binding Fuel}" Width="130" />
+                                <DataGridTextColumn Header="ظرفیت (لیتر)" Binding="{Binding Capacity}" Width="115" />
+                                <DataGridTemplateColumn Width="76">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="حذف" Style="{StaticResource DangerBtn}" Padding="10,2" MinHeight="28" Margin="2"
+                                                    Command="{Binding DataContext.RemoveTankCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
                     </DockPanel>
-                    <DataGrid ItemsSource="{Binding Tanks}" RowHeight="36">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="شماره در کنسول" Binding="{Binding Number}" Width="110" />
-                            <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="*" />
-                            <DataGridComboBoxColumn Header="نوع سوخت" ItemsSource="{x:Static vm:SettingsViewModel.Fuels}"
-                                                    DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValueBinding="{Binding Fuel}" Width="130" />
-                            <DataGridTextColumn Header="ظرفیت (لیتر)" Binding="{Binding Capacity}" Width="120" />
-                            <DataGridTemplateColumn Width="70">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Content="حذف" Background="{StaticResource Danger}" Padding="8,0" MinHeight="26" Margin="2"
-                                                Command="{Binding DataContext.RemoveTankCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </DockPanel>
-            </Border>
-        </Grid>
+                </Border>
+            </Grid>
+        </ScrollViewer>
     </DockPanel>
 </UserControl>

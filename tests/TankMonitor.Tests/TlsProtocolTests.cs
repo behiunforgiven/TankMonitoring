@@ -73,4 +73,28 @@ public class TlsProtocolTests
         var framed = TlsProtocol.AddChecksum(Inventory[..^6]);
         Assert.Equal(Inventory, framed);
     }
+
+    [Fact]
+    public void Parses_deliveries_with_standard_veeder_root_hex_0A_field_count()
+    {
+        // Standard Veeder-Root TLS-350/450 manual (576013-635) encodes NN=10 as hex "0A"
+        var body = Deliveries[..^6].Replace("241229084510", "24122908450A").Replace("241230093010", "24123009300A");
+        var framed = TlsProtocol.AddChecksum(body);
+        var d = TlsProtocol.ParseDeliveries(framed, 2);
+        Assert.Equal(2, d.Count);
+        Assert.Equal(5000f, d[0].Delivered);
+        Assert.Equal(d[0].EndTcVolume - d[0].StartTcVolume, d[0].DeliveredTc);
+        Assert.Equal(2500f, d[1].Delivered);
+    }
+
+    [Fact]
+    public void Decodes_tank_status_flags()
+    {
+        // Status = 0x0005 -> Delivery in progress (0x0001) + Invalid fuel height (0x0004)
+        var body = Inventory[..^6].Replace("011000007", "011000507");
+        var r = TlsProtocol.ParseInventory(TlsProtocol.AddChecksum(body), 1);
+        Assert.True(r.IsDeliveryInProgress);
+        Assert.False(r.IsLeakTestInProgress);
+        Assert.True(r.IsInvalidFuelHeight);
+    }
 }

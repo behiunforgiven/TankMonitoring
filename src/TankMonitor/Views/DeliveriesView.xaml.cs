@@ -5,6 +5,10 @@ public partial class DeliveriesView : System.Windows.Controls.UserControl
     public DeliveriesView()
     {
         InitializeComponent();
-        IsVisibleChanged += (_, e) => { if ((bool)e.NewValue) ((ViewModels.DeliveriesViewModel)DataContext).RefreshCommand.Execute(null); };
+        IsVisibleChanged += (_, e) =>
+        {
+            if ((bool)e.NewValue && DataContext is ViewModels.DeliveriesViewModel vm)
+                vm.RefreshCommand.Execute(null);
+        };
     }
 }

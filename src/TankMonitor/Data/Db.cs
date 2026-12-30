@@ -30,6 +30,9 @@ public sealed class DeliveryRow
     public string TruckNo { get; set; } = "";
     public string TruckVolume { get; set; } = "";
     public double Delivered => EndVolume - StartVolume;
+    public double DeliveredTc => EndTcVolume - StartTcVolume;
+    public double? Variance => double.TryParse(TruckVolume, NumberStyles.Float, CultureInfo.InvariantCulture, out var tv)
+        ? Delivered - tv : null;
     public string ShamsiStart => Shamsi.DateTime(Start);
     public string ShamsiEnd => Shamsi.DateTime(End);
 }
@@ -46,10 +49,14 @@ public sealed class Db : IDisposable
         _c.Open();
         Exec("""
             PRAGMA journal_mode=WAL;
+            PRAGMA synchronous=NORMAL;
+            PRAGMA busy_timeout=5000;
+            PRAGMA temp_store=MEMORY;
             CREATE TABLE IF NOT EXISTS Readings(
                 Id INTEGER PRIMARY KEY, Time TEXT NOT NULL, Tank INTEGER NOT NULL,
                 Volume REAL, TcVolume REAL, Ullage REAL, Height REAL, Water REAL, Temp REAL, WaterVolume REAL);
             CREATE INDEX IF NOT EXISTS IX_Readings_Tank_Time ON Readings(Tank, Time);
+            CREATE INDEX IF NOT EXISTS IX_Readings_Time ON Readings(Time);
             CREATE TABLE IF NOT EXISTS Deliveries(
                 Id INTEGER PRIMARY KEY, Tank INTEGER NOT NULL, Start TEXT NOT NULL, End TEXT NOT NULL,
                 StartVolume REAL, EndVolume REAL, StartTcVolume REAL, EndTcVolume REAL,
@@ -63,6 +70,31 @@ public sealed class Db : IDisposable
         "INSERT INTO Readings(Time,Tank,Volume,TcVolume,Ullage,Height,Water,Temp,WaterVolume) VALUES(@t,@k,@v,@tc,@u,@h,@w,@temp,@wv)",
         ("@t", Fmt(time)), ("@k", r.Tank), ("@v", r.Volume), ("@tc", r.TcVolume), ("@u", r.Ullage),
         ("@h", r.Height), ("@w", r.Water), ("@temp", r.Temp), ("@wv", r.WaterVolume));
+
+    /// <summary>High-throughput batched insert in a single transaction.</summary>
+    public void InsertReadings(IEnumerable<(TankReading Reading, DateTime Time)> batch)
+    {
+        using var tx = _c.BeginTransaction();
+        using var cmd = _c.CreateCommand();
+        cmd.CommandText = "INSERT INTO Readings(Time,Tank,Volume,TcVolume,Ullage,Height,Water,Temp,WaterVolume) VALUES(@t,@k,@v,@tc,@u,@h,@w,@temp,@wv)";
+        var pT = cmd.Parameters.Add("@t", SqliteType.Text);
+        var pK = cmd.Parameters.Add("@k", SqliteType.Integer);
+        var pV = cmd.Parameters.Add("@v", SqliteType.Real);
+        var pTc = cmd.Parameters.Add("@tc", SqliteType.Real);
+        var pU = cmd.Parameters.Add("@u", SqliteType.Real);
+        var pH = cmd.Parameters.Add("@h", SqliteType.Real);
+        var pW = cmd.Parameters.Add("@w", SqliteType.Real);
+        var pTemp = cmd.Parameters.Add("@temp", SqliteType.Real);
+        var pWv = cmd.Parameters.Add("@wv", SqliteType.Real);
+        cmd.Prepare();
+        foreach (var (r, time) in batch)
+        {
+            pT.Value = Fmt(time); pK.Value = r.Tank; pV.Value = r.Volume; pTc.Value = r.TcVolume;
+            pU.Value = r.Ullage; pH.Value = r.Height; pW.Value = r.Water; pTemp.Value = r.Temp; pWv.Value = r.WaterVolume;
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
 
     /// <summary>All readings in [from, to), optionally for one tank, oldest first.</summary>
     public List<ReadingRow> Readings(DateTime from, DateTime to, int? tank) => Query(
@@ -113,6 +145,13 @@ public sealed class Db : IDisposable
     public void UpdateDeliveryInfo(DeliveryRow d) => Exec(
         "UPDATE Deliveries SET Driver=@d, TruckNo=@n, TruckVolume=@v WHERE Id=@id",
         ("@d", d.Driver ?? ""), ("@n", d.TruckNo ?? ""), ("@v", d.TruckVolume ?? ""), ("@id", d.Id));
+
+    public void UpdateDeliveryInfos(IEnumerable<DeliveryRow> rows)
+    {
+        using var tx = _c.BeginTransaction();
+        foreach (var d in rows) UpdateDeliveryInfo(d);
+        tx.Commit();
+    }
 
     private static ReadingRow ReadReading(SqliteDataReader r) => new(r.GetInt64(0), Parse(r.GetString(1)), r.GetInt32(2),
         r.GetDouble(3), r.GetDouble(4), r.GetDouble(5), r.GetDouble(6), r.GetDouble(7), r.GetDouble(8), r.GetDouble(9));

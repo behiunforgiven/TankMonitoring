@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\TankMonitor\Core\AppSettings.cs" Link="Core\AppSettings.cs" />
+    <Compile Include="..\TankMonitor\Core\TankConsole.cs" Link="Core\TankConsole.cs" />
+    <Compile Include="..\TankMonitor\Core\TlsProtocol.cs" Link="Core\TlsProtocol.cs" />
+    <Compile Include="..\TankMonitor\Core\SimulatorConsole.cs" Link="Core\SimulatorConsole.cs" />
+  </ItemGroup>
+</Project>

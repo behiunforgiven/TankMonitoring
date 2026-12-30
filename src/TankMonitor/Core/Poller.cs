@@ -8,6 +8,7 @@ public sealed class Poller(AppSettings settings, ITankConsole console, Action<Ta
 {
     private readonly Dictionary<int, DateTime> _lastSaved = [];
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _delayCts;
 
     public event Action<TankReading>? Reading;
     public event Action<int, string>? Failed;
@@ -25,10 +26,31 @@ public sealed class Poller(AppSettings settings, ITankConsole console, Action<Ta
                     if (cts.IsCancellationRequested) break;
                     await PollOne(tank.Number, cts.Token);
                 }
-                await Task.Delay(TimeSpan.FromSeconds(Math.Max(1, settings.PollSeconds)), cts.Token);
+
+                _delayCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(Math.Max(1, settings.PollSeconds)), _delayCts.Token);
+                }
+                catch (OperationCanceledException) when (!cts.IsCancellationRequested)
+                {
+                    // Woken up early via PollNow()
+                }
+                finally
+                {
+                    _delayCts.Dispose();
+                    _delayCts = null;
+                }
             }
         }
         catch (OperationCanceledException) { }
+    }
+
+    /// <summary>Skips the remaining wait interval and polls all tanks immediately.</summary>
+    public void PollNow()
+    {
+        try { _delayCts?.Cancel(); }
+        catch (ObjectDisposedException) { }
     }
 
     public void Stop()

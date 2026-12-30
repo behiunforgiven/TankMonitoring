@@ -6,6 +6,10 @@ public partial class ReportsView : System.Windows.Controls.UserControl
     {
         InitializeComponent();
         // Reload each time the tab is opened so new readings show up.
-        IsVisibleChanged += (_, e) => { if ((bool)e.NewValue) ((ViewModels.ReportsViewModel)DataContext).ShowCommand.Execute(null); };
+        IsVisibleChanged += (_, e) =>
+        {
+            if ((bool)e.NewValue && DataContext is ViewModels.ReportsViewModel vm)
+                vm.ShowCommand.Execute(null);
+        };
     }
 }

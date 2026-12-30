@@ -1,0 +1,25 @@
+<Window x:Class="TankMonitor.Views.ReportPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="پیش‌نمایش گزارش" Width="1120" Height="760" MinWidth="700" MinHeight="500"
+        WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+        FontFamily="{StaticResource AppFont}" FontSize="14" Foreground="{StaticResource Ink}" Background="{StaticResource Bg}">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button Content="ذخیره PDF" Click="SavePdf_Click" Style="{StaticResource SuccessBtn}" />
+                    <Button Content="چاپ با چاپگر..." Click="Print_Click" />
+                    <Button Content="بستن" Click="Close_Click" Style="{StaticResource Secondary}" />
+                </StackPanel>
+                <TextBlock x:Name="TitleText" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <Border Margin="16" Style="{StaticResource CardBorder}" Padding="0">
+            <FlowDocumentScrollViewer x:Name="Viewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                      IsToolBarVisible="True" Background="#F8FAFC" />
+        </Border>
+    </DockPanel>
+</Window>

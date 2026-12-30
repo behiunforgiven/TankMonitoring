@@ -17,6 +17,7 @@ public partial class ReportsViewModel : ObservableObject
     [ObservableProperty] private int? _selectedTank;
     [ObservableProperty] private bool _dailySummary = true;
     [ObservableProperty] private int _days = 7;
+    [ObservableProperty] private string _status = "";
 
     public ObservableCollection<ReadingRow> Rows { get; } = [];
 
@@ -24,6 +25,7 @@ public partial class ReportsViewModel : ObservableObject
     {
         _main = main;
         RefreshTankOptions();
+        Show();
     }
 
     public void RefreshTankOptions()
@@ -44,19 +46,34 @@ public partial class ReportsViewModel : ObservableObject
         Rows.Clear();
         var rows = DailySummary ? _main.Db.DailyLast(from, to, SelectedTank) : _main.Db.Readings(from, to, SelectedTank);
         foreach (var r in rows) Rows.Add(r);
+        Status = Rows.Count == 0 ? "داده‌ای برای این بازه ثبت نشده است" : $"{Rows.Count:N0} ردیف نمایش داده شد";
+    }
+
+    private (string Title, string Subtitle, string[] Headers, IEnumerable<string[]> Data) BuildReport()
+    {
+        Show();
+        var title = DailySummary ? "گزارش موجودی روزانه مخازن" : "گزارش داده‌های مخازن";
+        var subtitle = $"{Days} روز گذشته — {_main.Customer}";
+        string[] headers = ["زمان", "مخزن", "حجم (لیتر)", "حجم استاندارد", "فضای خالی", "ارتفاع سوخت", "ارتفاع آب", "حجم آب", "دما °C"];
+        var data = Rows.Select(r => new[]
+        {
+            r.ShamsiTime, _main.TankName(r.Tank), r.Volume.ToString("N0"), r.TcVolume.ToString("N0"), r.Ullage.ToString("N0"),
+            r.Height.ToString("N1"), r.Water.ToString("N1"), r.WaterVolume.ToString("N0"), r.Temp.ToString("N1"),
+        });
+        return (title, subtitle, headers, data);
     }
 
     [RelayCommand]
     private void Print()
     {
-        Show();
-        var title = DailySummary ? "گزارش موجودی روزانه مخازن" : "گزارش داده‌های مخازن";
-        ReportPrinter.Print(title, $"{Days} روز گذشته - {_main.Customer}",
-            ["زمان", "مخزن", "حجم (لیتر)", "حجم استاندارد", "فضای خالی", "ارتفاع سوخت", "ارتفاع آب", "حجم آب", "دما °C"],
-            Rows.Select(r => new[]
-            {
-                r.ShamsiTime, _main.TankName(r.Tank), r.Volume.ToString("N0"), r.TcVolume.ToString("N0"), r.Ullage.ToString("N0"),
-                r.Height.ToString("N1"), r.Water.ToString("N1"), r.WaterVolume.ToString("N0"), r.Temp.ToString("N1"),
-            }));
+        var (title, subtitle, headers, data) = BuildReport();
+        ReportPrinter.Print(title, subtitle, headers, data);
+    }
+
+    [RelayCommand]
+    private void ExportPdf()
+    {
+        var (title, subtitle, headers, data) = BuildReport();
+        ReportPrinter.ExportPdf(title, subtitle, headers, data);
     }
 }

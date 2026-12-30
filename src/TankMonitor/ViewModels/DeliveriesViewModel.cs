@@ -76,20 +76,33 @@ public partial class DeliveriesViewModel : ObservableObject
     [RelayCommand]
     private void Save()
     {
-        foreach (var r in Rows) _main.Db.UpdateDeliveryInfo(r);
+        _main.Db.UpdateDeliveryInfos(Rows);
         Status = "اطلاعات راننده و نفتکش ذخیره شد";
+    }
+
+    private (string Title, string Subtitle, string[] Headers, IEnumerable<string[]> Data) BuildReport()
+    {
+        Save();
+        string[] headers = ["مخزن", "شروع", "پایان", "حجم اولیه", "حجم نهایی", "تحویل ظاهری", "تحویل استاندارد (TC)", "دما", "راننده", "شماره نفتکش", "حجم بارنامه"];
+        var data = Rows.Select(r => new[]
+        {
+            _main.TankName(r.Tank), r.ShamsiStart, r.ShamsiEnd, r.StartVolume.ToString("N0"), r.EndVolume.ToString("N0"),
+            r.Delivered.ToString("N0"), r.DeliveredTc.ToString("N0"), r.EndTemp.ToString("N1"), r.Driver, r.TruckNo, r.TruckVolume,
+        });
+        return ("گزارش تحویل سوخت", $"{Days} روز گذشته — {_main.Customer}", headers, data);
     }
 
     [RelayCommand]
     private void Print()
     {
-        Save();
-        ReportPrinter.Print("گزارش تحویل سوخت", $"{Days} روز گذشته - {_main.Customer}",
-            ["مخزن", "شروع", "پایان", "حجم اولیه", "حجم نهایی", "مقدار تحویل", "دما", "راننده", "شماره نفتکش", "حجم بارنامه"],
-            Rows.Select(r => new[]
-            {
-                _main.TankName(r.Tank), r.ShamsiStart, r.ShamsiEnd, r.StartVolume.ToString("N0"), r.EndVolume.ToString("N0"),
-                r.Delivered.ToString("N0"), r.EndTemp.ToString("N1"), r.Driver, r.TruckNo, r.TruckVolume,
-            }));
+        var (title, subtitle, headers, data) = BuildReport();
+        ReportPrinter.Print(title, subtitle, headers, data);
+    }
+
+    [RelayCommand]
+    private void ExportPdf()
+    {
+        var (title, subtitle, headers, data) = BuildReport();
+        ReportPrinter.ExportPdf(title, subtitle, headers, data);
     }
 }

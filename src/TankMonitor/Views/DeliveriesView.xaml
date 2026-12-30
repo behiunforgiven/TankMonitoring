@@ -3,31 +3,42 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Border Style="{StaticResource CardBorder}">
         <DockPanel>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-                <TextBlock Style="{StaticResource Caption}" Text="مخزن:" Margin="0,0,6,0" />
-                <ComboBox ItemsSource="{Binding TankOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                          SelectedValue="{Binding SelectedTank}" MinWidth="180" />
-                <TextBlock Style="{StaticResource Caption}" Text="روزهای اخیر:" Margin="16,0,6,0" />
-                <TextBox Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" Width="60" />
-                <Button Content="دریافت از کنسول" Command="{Binding FetchCommand}" Margin="16,0,4,0" />
-                <Button Content="ذخیره اطلاعات راننده" Command="{Binding SaveCommand}" Style="{StaticResource Secondary}" />
-                <Button Content="چاپ / PDF" Command="{Binding PrintCommand}" Style="{StaticResource Secondary}" />
-                <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="16,0,0,0" />
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                <TextBlock Style="{StaticResource SectionTitle}" Text="سوابق تحویل سوخت" Margin="0,0,0,10" />
+                <WrapPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,4,14,4" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Caption}" Text="مخزن:" Margin="0,0,8,0" />
+                        <ComboBox ItemsSource="{Binding TankOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding SelectedTank}" MinWidth="180" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,14,4" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Caption}" Text="روزهای اخیر:" Margin="0,0,8,0" />
+                        <TextBox Text="{Binding Days, UpdateSourceTrigger=PropertyChanged}" Width="68" HorizontalContentAlignment="Center" />
+                    </StackPanel>
+                    <Button Content="دریافت از کنسول" Command="{Binding FetchCommand}" Margin="0,4,6,4" />
+                    <Button Content="ذخیره اطلاعات راننده" Command="{Binding SaveCommand}" Style="{StaticResource Secondary}" Margin="0,4,6,4" />
+                    <Button Content="خروجی PDF" Command="{Binding ExportPdfCommand}" Style="{StaticResource SuccessBtn}" Margin="0,4,6,4" />
+                    <Button Content="پیش‌نمایش و چاپ" Command="{Binding PrintCommand}" Style="{StaticResource Secondary}" Margin="0,4,12,4" />
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Caption}" Margin="0,4" Foreground="{StaticResource Accent}" FontWeight="Medium" />
+                </WrapPanel>
             </StackPanel>
+
             <DataGrid ItemsSource="{Binding Rows}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="شروع" Binding="{Binding ShamsiStart}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="پایان" Binding="{Binding ShamsiEnd}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="حجم اولیه" Binding="{Binding StartVolume, StringFormat=N0}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="حجم نهایی" Binding="{Binding EndVolume, StringFormat=N0}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="مقدار تحویل" Binding="{Binding Delivered, StringFormat=N0}" IsReadOnly="True" FontWeight="Bold" />
-                    <DataGridTextColumn Header="ارتفاع اولیه" Binding="{Binding StartHeight, StringFormat=N1}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="ارتفاع نهایی" Binding="{Binding EndHeight, StringFormat=N1}" IsReadOnly="True" />
-                    <DataGridTextColumn Header="دما" Binding="{Binding EndTemp, StringFormat=N1}" IsReadOnly="True" />
+                    <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" IsReadOnly="True" MinWidth="65" />
+                    <DataGridTextColumn Header="شروع" Binding="{Binding ShamsiStart}" IsReadOnly="True" MinWidth="125" />
+                    <DataGridTextColumn Header="پایان" Binding="{Binding ShamsiEnd}" IsReadOnly="True" MinWidth="125" />
+                    <DataGridTextColumn Header="حجم اولیه" Binding="{Binding StartVolume, StringFormat=N0}" IsReadOnly="True" MinWidth="90" />
+                    <DataGridTextColumn Header="حجم نهایی" Binding="{Binding EndVolume, StringFormat=N0}" IsReadOnly="True" MinWidth="90" />
+                    <DataGridTextColumn Header="مقدار تحویل (ظاهری)" Binding="{Binding Delivered, StringFormat=N0}" IsReadOnly="True" FontWeight="Bold" MinWidth="115" />
+                    <DataGridTextColumn Header="تحویل استاندارد (TC)" Binding="{Binding DeliveredTc, StringFormat=N0}" IsReadOnly="True" FontWeight="SemiBold" MinWidth="120" />
+                    <DataGridTextColumn Header="اختلاف با بارنامه" Binding="{Binding Variance, StringFormat='+#,0;-#,0;0'}" IsReadOnly="True" MinWidth="105" />
+                    <DataGridTextColumn Header="ارتفاع اولیه" Binding="{Binding StartHeight, StringFormat=N1}" IsReadOnly="True" MinWidth="85" />
+                    <DataGridTextColumn Header="ارتفاع نهایی" Binding="{Binding EndHeight, StringFormat=N1}" IsReadOnly="True" MinWidth="85" />
+                    <DataGridTextColumn Header="دما" Binding="{Binding EndTemp, StringFormat=N1}" IsReadOnly="True" MinWidth="65" />
                     <DataGridTextColumn Header="راننده" Binding="{Binding Driver, UpdateSourceTrigger=PropertyChanged}" Width="140" />
                     <DataGridTextColumn Header="شماره نفتکش" Binding="{Binding TruckNo, UpdateSourceTrigger=PropertyChanged}" Width="120" />
-                    <DataGridTextColumn Header="حجم بارنامه" Binding="{Binding TruckVolume, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                    <DataGridTextColumn Header="حجم بارنامه" Binding="{Binding TruckVolume, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="110" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

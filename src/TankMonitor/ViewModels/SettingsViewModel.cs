@@ -19,6 +19,8 @@ public partial class SettingsViewModel : ObservableObject
     public static Option<FuelType>[] Fuels => Labels.Fuels;
     public static Option<ConsoleModel>[] Consoles => Labels.Consoles;
 
+    public bool ShowSimulator => _main.ShowSimulator;
+
     [ObservableProperty] private AppSettings _edit = new();
     [ObservableProperty] private string[] _ports = [];
     public ObservableCollection<TankConfig> Tanks { get; } = [];
