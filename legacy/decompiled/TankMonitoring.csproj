@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TankMonitoring</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>True</UseWindowsForms>
+    <TargetFramework>net35</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="TankMonitoring.bin.Debug.MyReport.rpt" />
+    <None Remove="TankMonitoring.bin.Debug.DeliveryReport.rpt" />
+    <None Remove="TankMonitoring.bin.Debug.TotalReport.rpt" />
+    <EmbeddedResource Include="TankMonitoring.bin.Debug.MyReport.rpt" LogicalName="TankMonitoring.bin.Debug.MyReport.rpt" />
+    <EmbeddedResource Include="TankMonitoring.bin.Debug.DeliveryReport.rpt" LogicalName="TankMonitoring.bin.Debug.DeliveryReport.rpt" />
+    <EmbeddedResource Include="TankMonitoring.bin.Debug.TotalReport.rpt" LogicalName="TankMonitoring.bin.Debug.TotalReport.rpt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="CrystalDecisions.CrystalReports.Engine" />
+    <Reference Include="CrystalDecisions.ReportSource" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="AxInterop.TINYLib" />
+    <Reference Include="ProgBar" />
+    <Reference Include="IrisSkin2" />
+    <Reference Include="CrystalDecisions.Shared" />
+    <Reference Include="CrystalDecisions.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+</Project>

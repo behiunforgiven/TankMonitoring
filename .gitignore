@@ -1,0 +1,6 @@
+bin/
+obj/
+*.user
+.vs/
+# Vendor secret: signs licenses. Back it up somewhere safe; never commit or ship it.
+licensing-private-key.pem

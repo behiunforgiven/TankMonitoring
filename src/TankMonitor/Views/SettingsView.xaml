@@ -1,0 +1,117 @@
+<UserControl x:Class="TankMonitor.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TankMonitor.ViewModels">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+            <Setter Property="Margin" Value="0,6,12,6" />
+        </Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Content="ذخیره و اعمال" Command="{Binding SaveCommand}" />
+            <Button Content="بازگردانی" Command="{Binding RevertCommand}" Style="{StaticResource Secondary}" />
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="460" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource CardBorder}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid DataContext="{Binding Edit}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.ColumnSpan="2" Style="{StaticResource SectionTitle}" Text="اتصال به کنسول" />
+
+                        <TextBlock Grid.Row="1" Style="{StaticResource FieldLabel}" Text="نوع کنسول" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.Consoles}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Console}" />
+
+                        <CheckBox Grid.Row="2" Grid.Column="1" Margin="0,8" Content="حالت شبیه‌ساز (بدون سخت‌افزار)" IsChecked="{Binding UseSimulator}" />
+
+                        <TextBlock Grid.Row="3" Style="{StaticResource FieldLabel}" Text="پورت سریال" />
+                        <DockPanel Grid.Row="3" Grid.Column="1">
+                            <Button DockPanel.Dock="Left" Content="↻" ToolTip="به‌روزرسانی فهرست پورت‌ها" Style="{StaticResource Secondary}" Padding="10,2"
+                                    Command="{Binding DataContext.RefreshPortsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <ComboBox IsEditable="True" Text="{Binding PortName}" FlowDirection="LeftToRight"
+                                      ItemsSource="{Binding DataContext.Ports, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="4" Style="{StaticResource FieldLabel}" Text="سرعت (Baud)" />
+                        <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.BaudRates}" SelectedItem="{Binding BaudRate}" />
+
+                        <TextBlock Grid.Row="5" Style="{StaticResource FieldLabel}" Text="بیت داده" />
+                        <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.DataBitOptions}" SelectedItem="{Binding DataBits}" />
+
+                        <TextBlock Grid.Row="6" Style="{StaticResource FieldLabel}" Text="توازن (Parity)" />
+                        <ComboBox Grid.Row="6" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.Parities}" SelectedItem="{Binding Parity}" />
+
+                        <TextBlock Grid.Row="7" Style="{StaticResource FieldLabel}" Text="بیت توقف" />
+                        <ComboBox Grid.Row="7" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.StopBitOptions}" SelectedItem="{Binding StopBits}" />
+
+                        <TextBlock Grid.Row="8" Style="{StaticResource FieldLabel}" Text="کنترل جریان" />
+                        <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.Handshakes}" SelectedItem="{Binding Handshake}" />
+
+                        <TextBlock Grid.Row="9" Style="{StaticResource FieldLabel}" Text="مهلت پاسخ (میلی‌ثانیه)" />
+                        <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding TimeoutMs}" />
+
+                        <TextBlock Grid.Row="10" Style="{StaticResource FieldLabel}" Text="فاصله خواندن (ثانیه)" />
+                        <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding PollSeconds}" />
+
+                        <TextBlock Grid.Row="11" Style="{StaticResource FieldLabel}" Text="فاصله ذخیره در تاریخچه (دقیقه)" />
+                        <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding SaveMinutes}" />
+
+                        <StackPanel Grid.Row="12" Grid.ColumnSpan="2" Margin="0,12,0,0">
+                            <Button HorizontalAlignment="Left" Content="همگام‌سازی OPW iTouch" Style="{StaticResource Secondary}"
+                                    Command="{Binding DataContext.OpwSyncCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <TextBlock Style="{StaticResource Caption}" FontSize="13" TextWrapping="Wrap" Margin="4,4,0,0"
+                                       Text="فقط برای کنسول OPW، پس از ذخیره تنظیمات اتصال." />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Left" Content="+ افزودن مخزن" Command="{Binding AddTankCommand}" Style="{StaticResource Secondary}" VerticalAlignment="Top" />
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="مخازن" />
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding Tanks}" RowHeight="36">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="شماره در کنسول" Binding="{Binding Number}" Width="110" />
+                            <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="*" />
+                            <DataGridComboBoxColumn Header="نوع سوخت" ItemsSource="{x:Static vm:SettingsViewModel.Fuels}"
+                                                    DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValueBinding="{Binding Fuel}" Width="130" />
+                            <DataGridTextColumn Header="ظرفیت (لیتر)" Binding="{Binding Capacity}" Width="120" />
+                            <DataGridTemplateColumn Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="حذف" Background="{StaticResource Danger}" Padding="8,0" MinHeight="26" Margin="2"
+                                                Command="{Binding DataContext.RemoveTankCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>
