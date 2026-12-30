@@ -1,0 +1,334 @@
+<Window x:Class="LicenseGen.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tank Monitor — License Generator" Width="980" Height="740" MinWidth="820" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13.5" Foreground="{StaticResource Ink}" Background="{StaticResource Bg}">
+    <DockPanel>
+        <!-- Header Bar -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Header}" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Tank Monitor — License Generator" Foreground="White" FontSize="18" FontWeight="Bold" />
+                    <TextBlock Text="Vendor Signing Tool · ECDSA P-256 · Hardware-Bound v2 Licenses" Foreground="#94A3B8" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+                <Border x:Name="KeyStatusBadge" Grid.Column="1" VerticalAlignment="Center" CornerRadius="14" Padding="12,5" Background="#334155">
+                    <TextBlock x:Name="KeyStatusText" Text="No Signing Key" Foreground="White" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Signing Key Bar -->
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="18,10">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="Private Key:" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Margin="0,0,10,0" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                    <Button Content="Browse..." Style="{StaticResource Secondary}" Click="BrowseKey_Click" Margin="0,0,8,0" />
+                    <Button Content="New Key Pair..." Style="{StaticResource Secondary}" Click="GenerateKeyPair_Click" />
+                </StackPanel>
+                <TextBox x:Name="KeyPathBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12.5" />
+            </DockPanel>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl>
+            <!-- TAB 1: ISSUE LICENSE -->
+            <TabItem Header="Issue License">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="0.95*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: License Form -->
+                    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="License Details" />
+
+                                <!-- Machine ID -->
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="HARDWARE MACHINE ID *" />
+                                <DockPanel Margin="0,0,0,12">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Content="Paste" Style="{StaticResource Secondary}" Click="PasteMachineId_Click" Margin="0,0,6,0" />
+                                        <Button Content="This PC" Style="{StaticResource Secondary}" Click="UseThisPc_Click" ToolTip="Fill with this computer's hardware ID for testing" />
+                                    </StackPanel>
+                                    <TextBox x:Name="MachineIdBox" FontFamily="Consolas" FontSize="15" FontWeight="SemiBold"
+                                             CharacterCasing="Upper" TextChanged="FormInput_Changed" />
+                                </DockPanel>
+
+                                <!-- Customer -->
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="CUSTOMER / STATION NAME *" />
+                                <TextBox x:Name="CustomerBox" Margin="0,0,0,12" TextChanged="FormInput_Changed" />
+
+                                <!-- Station Code & Phone -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="STATION CODE (OPTIONAL)" />
+                                        <TextBox x:Name="StationCodeBox" TextChanged="FormInput_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="CUSTOMER PHONE (OPTIONAL)" />
+                                        <TextBox x:Name="PhoneBox" TextChanged="FormInput_Changed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Expiration -->
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="EXPIRATION / END DATE" />
+                                <Border Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <CheckBox x:Name="PerpetualCheck" Content="Perpetual license (never expires)" Margin="0,0,0,10"
+                                                  Checked="Perpetual_Changed" Unchecked="Perpetual_Changed" />
+                                        <StackPanel x:Name="ExpiryControls">
+                                            <DockPanel Margin="0,0,0,8">
+                                                <TextBlock DockPanel.Dock="Left" Text="End Date:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}" />
+                                                <DatePicker x:Name="ExpiryPicker" SelectedDateChanged="ExpiryPicker_Changed" VerticalContentAlignment="Center" MinHeight="32" />
+                                            </DockPanel>
+                                            <WrapPanel>
+                                                <Button Content="+30 Days" Style="{StaticResource ChipBtn}" Tag="30d" Click="PresetExpiry_Click" />
+                                                <Button Content="+3 Months" Style="{StaticResource ChipBtn}" Tag="3m" Click="PresetExpiry_Click" />
+                                                <Button Content="+6 Months" Style="{StaticResource ChipBtn}" Tag="6m" Click="PresetExpiry_Click" />
+                                                <Button Content="+1 Year" Style="{StaticResource ChipBtn}" Tag="1y" Click="PresetExpiry_Click" />
+                                                <Button Content="+2 Years" Style="{StaticResource ChipBtn}" Tag="2y" Click="PresetExpiry_Click" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- License ID & Notes -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="0.9*" />
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="1.1*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="LICENSE ID" />
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="↻" Style="{StaticResource Secondary}" Padding="10,4" Margin="6,0,0,0"
+                                                    ToolTip="Generate new License ID" Click="RegenId_Click" />
+                                            <TextBox x:Name="LicenseIdBox" FontFamily="Consolas" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FieldLabel}" Text="NOTES (OPTIONAL)" />
+                                        <TextBox x:Name="NotesBox" TextChanged="FormInput_Changed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Validation Error -->
+                                <Border x:Name="FormErrorBox" Background="{StaticResource DangerSoft}" BorderBrush="#FECACA" BorderThickness="1"
+                                        CornerRadius="8" Padding="10,8" Margin="0,0,0,12" Visibility="Collapsed">
+                                    <TextBlock x:Name="FormErrorText" Foreground="{StaticResource Danger}" TextWrapping="Wrap" FontSize="12.5" />
+                                </Border>
+
+                                <!-- Actions -->
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button Content="Generate &amp; Save license.key..." Click="GenerateAndSave_Click" Margin="0,0,8,0" />
+                                    <Button Content="Generate Preview" Style="{StaticResource Secondary}" Click="GeneratePreview_Click" Margin="0,0,8,0" />
+                                    <Button Content="Clear" Style="{StaticResource Secondary}" Click="ClearForm_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+
+                    <!-- Right: Signed Output Preview -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Signed License Output" />
+                                <Border x:Name="OutputBanner" Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}"
+                                        BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
+                                    <TextBlock x:Name="OutputBannerText" Text="Fill in the details and click Generate to sign a license."
+                                               Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12.5" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button x:Name="SaveOutputBtn" Content="Save As..." Click="SaveOutput_Click" IsEnabled="False" Margin="0,0,8,0" />
+                                <Button x:Name="CopyOutputBtn" Content="Copy Key Text" Style="{StaticResource Secondary}" Click="CopyOutput_Click" IsEnabled="False" />
+                            </StackPanel>
+
+                            <TextBox x:Name="OutputPreviewBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12.5"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="12"
+                                     VerticalScrollBarVisibility="Auto" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 2: INSPECT / VERIFY -->
+            <TabItem Header="Inspect &amp; Verify">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Input -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Content="Open .key File..." Style="{StaticResource Secondary}" Click="OpenInspectFile_Click" />
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="License File Content" Margin="0" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="Verify License" Click="VerifyInspect_Click" Margin="0,0,8,0" />
+                                <Button Content="Clear" Style="{StaticResource Secondary}" Click="ClearInspect_Click" />
+                            </StackPanel>
+                            <TextBox x:Name="InspectInputBox" FontFamily="Consolas" FontSize="12.5"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="12"
+                                     VerticalScrollBarVisibility="Auto" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Right: Decoded Result -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Verification Result" />
+                            <Border x:Name="InspectBanner" Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}"
+                                    BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,14">
+                                <TextBlock x:Name="InspectBannerText" Text="Open or paste a license.key file and click Verify."
+                                           Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                            </Border>
+
+                            <Grid x:Name="InspectDetailsGrid" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="125" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="License ID" Margin="0,6" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="InspId" FontFamily="Consolas" FontWeight="SemiBold" Margin="0,6" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Machine ID" Margin="0,6" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InspMachine" FontFamily="Consolas" FontWeight="SemiBold" Margin="0,6" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Customer" Margin="0,6" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="InspCustomer" FontWeight="SemiBold" Margin="0,6" TextWrapping="Wrap" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Station Code" Margin="0,6" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="InspStation" Margin="0,6" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Phone" Margin="0,6" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" x:Name="InspPhone" Margin="0,6" />
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Issued Date" Margin="0,6" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" x:Name="InspIssued" Margin="0,6" />
+
+                                <TextBlock Grid.Row="6" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="End Date" Margin="0,6" />
+                                <TextBlock Grid.Row="6" Grid.Column="1" x:Name="InspExpires" FontWeight="SemiBold" Margin="0,6" />
+
+                                <TextBlock Grid.Row="7" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Notes" Margin="0,6" />
+                                <TextBlock Grid.Row="7" Grid.Column="1" x:Name="InspNotes" Margin="0,6" TextWrapping="Wrap" />
+
+                                <TextBlock Grid.Row="8" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="This PC Match" Margin="0,6" />
+                                <TextBlock Grid.Row="8" Grid.Column="1" x:Name="InspPcMatch" Margin="0,6" FontWeight="SemiBold" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: KEY MANAGEMENT & THIS PC -->
+            <TabItem Header="Keys &amp; This PC">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Signing Key Details -->
+                    <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="ECDSA P-256 Key Pair" />
+                            <TextBlock Text="Public key derived from the loaded private key. Paste this into TankMonitor's License.PublicKey if you rotate keys."
+                                       Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="DERIVED PUBLIC KEY (BASE64)" />
+                            <TextBox x:Name="PublicKeyBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                                     TextWrapping="Wrap" AcceptsReturn="True" MinHeight="76" VerticalContentAlignment="Top" Padding="10" Margin="0,0,0,10" />
+
+                            <Border x:Name="KeyMatchBanner" Background="{StaticResource SurfaceAlt}" BorderBrush="{StaticResource Line}"
+                                    BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,14">
+                                <TextBlock x:Name="KeyMatchText" Text="No private key loaded." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12.5" />
+                            </Border>
+
+                            <WrapPanel>
+                                <Button Content="Copy Public Key" Style="{StaticResource Secondary}" Click="CopyPublicKey_Click" Margin="0,0,8,0" />
+                                <Button Content="Generate New Key Pair..." Click="GenerateKeyPair_Click" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Right: This PC Hardware Fingerprint -->
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="This PC Hardware Fingerprint" />
+                            <TextBlock Text="Hardware signals hashed into the v2 Machine ID on this computer:"
+                                       Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12.5" Margin="0,0,0,12" />
+
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="COMPUTED HARDWARE MACHINE ID" />
+                            <DockPanel Margin="0,0,0,14">
+                                <Button DockPanel.Dock="Right" Content="Copy" Style="{StaticResource Secondary}" Click="CopyThisPcId_Click" Margin="8,0,0,0" />
+                                <TextBox x:Name="ThisPcIdBox" IsReadOnly="True" FontFamily="Consolas" FontSize="16" FontWeight="Bold" HorizontalContentAlignment="Center" />
+                            </DockPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="CPU ID" Margin="0,5" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="HwCpu" FontFamily="Consolas" FontSize="12" Margin="0,5" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Board Serial" Margin="0,5" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="HwBoard" FontFamily="Consolas" FontSize="12" Margin="0,5" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="System UUID" Margin="0,5" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="HwUuid" FontFamily="Consolas" FontSize="12" Margin="0,5" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Primary Disk" Margin="0,5" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="HwDisk" FontFamily="Consolas" FontSize="12" Margin="0,5" TextTrimming="CharacterEllipsis" />
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="MachineGuid" Margin="0,5" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" x:Name="HwGuid" FontFamily="Consolas" FontSize="12" Margin="0,5" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

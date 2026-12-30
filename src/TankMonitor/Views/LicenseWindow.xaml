@@ -1,31 +1,32 @@
 <Window x:Class="TankMonitor.Views.LicenseWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="فعال‌سازی سامانه پایش مخازن" Width="540" SizeToContent="Height" ResizeMode="NoResize"
+        Title="فعال‌سازی سامانه پایش مخازن" Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft"
         TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True"
         FontFamily="{StaticResource AppFont}" FontSize="14" Foreground="{StaticResource Ink}" Background="{StaticResource Bg}">
     <Border Style="{StaticResource CardBorder}" Margin="20">
         <StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                <Border Background="{StaticResource AccentSoft}" CornerRadius="8" Padding="10,4" Margin="0,0,10,0">
-                    <TextBlock Text="فعال‌سازی مجوز" Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="13" />
+                <Border x:Name="BadgeBorder" Background="{StaticResource AccentSoft}" CornerRadius="8" Padding="10,4" Margin="0,0,10,0">
+                    <TextBlock x:Name="BadgeText" Text="فعال‌سازی مجوز" Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="13" />
                 </Border>
             </StackPanel>
-            <TextBlock Style="{StaticResource SectionTitle}" Text="این رایانه مجوز فعال ندارد" Margin="0,0,0,6" />
-            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="24"
-                       Text="شناسه زیر را برای پشتیبانی ارسال کنید تا فایل مجوز (license.key) برای این رایانه صادر شود، سپس فایل دریافتی را انتخاب کنید." />
+            <TextBlock x:Name="TitleText" Style="{StaticResource SectionTitle}" Text="این رایانه مجوز فعال ندارد" Margin="0,0,0,6" />
+            <TextBlock x:Name="SubtitleText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" LineHeight="24"
+                       Text="شناسه سخت‌افزاری زیر را برای پشتیبانی ارسال کنید تا فایل مجوز (license.key) برای این رایانه صادر شود، سپس فایل دریافتی را انتخاب کنید." />
 
-            <TextBlock Text="شناسه یکتای رایانه:" FontWeight="SemiBold" Margin="0,16,0,6" />
+            <TextBlock Text="شناسه سخت‌افزاری یکتای رایانه:" FontWeight="SemiBold" Margin="0,16,0,6" />
             <DockPanel>
                 <Button DockPanel.Dock="Left" Style="{StaticResource Secondary}" Content="کپی شناسه" Click="Copy_Click" Margin="8,0,0,0" />
                 <TextBox x:Name="IdBox" IsReadOnly="True" FlowDirection="LeftToRight" FontFamily="Consolas" FontSize="18" FontWeight="SemiBold"
                          HorizontalContentAlignment="Center" Background="{StaticResource SurfaceAlt}" />
             </DockPanel>
 
-            <Border x:Name="ErrorText" Background="{StaticResource DangerSoft}" BorderBrush="#FECACA" BorderThickness="1"
+            <Border x:Name="ErrorBox" Background="{StaticResource DangerSoft}" BorderBrush="#FECACA" BorderThickness="1"
                     CornerRadius="8" Padding="12,8" Margin="0,12,0,0" Visibility="Collapsed">
-                <TextBlock Foreground="{StaticResource Danger}" Text="فایل انتخاب‌شده برای این رایانه معتبر نیست." />
+                <TextBlock x:Name="ErrorMessage" Foreground="{StaticResource Danger}" TextWrapping="Wrap"
+                           Text="فایل انتخاب‌شده برای این رایانه معتبر نیست." />
             </Border>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,20,0,0">

@@ -1,11 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyTitle>Tank Monitor License Generator</AssemblyTitle>
+    <Version>2.0.0</Version>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\TankMonitor\Licensing\LicenseFormat.cs" Link="LicenseFormat.cs" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\TankMonitor\Licensing\LicenseFormat.cs" Link="Licensing\LicenseFormat.cs" />
+    <Compile Include="..\TankMonitor\Licensing\HardwareId.cs" Link="Licensing\HardwareId.cs" />
+    <Compile Include="..\TankMonitor\Licensing\License.cs" Link="Licensing\License.cs" />
   </ItemGroup>
 </Project>

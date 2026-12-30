@@ -43,7 +43,7 @@ public partial class TankViewModel(TankConfig config) : ObservableObject
     public double Percent => Fraction * 100;
     public bool HasError => Error != null;
     public bool HasAlarm => !string.IsNullOrEmpty(ActiveAlarmText);
-    public string LastUpdate => LastTime is { } t ? Shamsi.DateTime(t) + t.ToString(":ss") : "بدون داده";
+    public string LastUpdate => LastTime is { } t ? Shamsi.DateTime(t) : "بدون داده";
 
     /// <summary>Updates tank state and returns any newly-triggered alarms (edge-triggered, not repeated every poll).</summary>
     public List<TankAlarmEvent> Update(TankReading r)

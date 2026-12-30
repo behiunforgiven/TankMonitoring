@@ -5,12 +5,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TankMonitor.Core;
 using TankMonitor.Data;
+using TankMonitor.Licensing;
 
 namespace TankMonitor.ViewModels;
 
 public sealed record LogEntry(DateTime Time, string Message, bool IsError)
 {
-    public string ShamsiTime => Shamsi.DateTime(Time) + Time.ToString(":ss");
+    public string ShamsiTime => Shamsi.DateTime(Time);
 }
 
 public partial class MainViewModel : ObservableObject
@@ -22,7 +23,12 @@ public partial class MainViewModel : ObservableObject
 
     public Db Db { get; }
     public AppSettings Settings { get; private set; }
-    public string Customer { get; }
+    public LicenseData LicenseInfo { get; }
+    public string Customer => LicenseInfo.Customer;
+    public string? LicenseExpiryLabel { get; }
+    public bool HasLicenseExpiry => LicenseExpiryLabel is not null;
+    public bool IsLicenseExpiringSoon { get; }
+    public string LicenseTooltip { get; }
     public ObservableCollection<TankViewModel> Tanks { get; } = [];
     public ObservableCollection<LogEntry> Log { get; } = [];
     public DeliveriesViewModel Deliveries { get; }
@@ -65,11 +71,25 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    public MainViewModel(Db db, AppSettings settings, string customer)
+    public MainViewModel(Db db, AppSettings settings, LicenseData license)
     {
         Db = db;
         Settings = settings;
-        Customer = customer;
+        LicenseInfo = license;
+        if (license.ExpiresDate is { } exp)
+        {
+            var days = license.DaysRemaining() ?? 0;
+            var expShamsi = Shamsi.Date(exp.ToDateTime(TimeOnly.MinValue));
+            LicenseExpiryLabel = days <= 30 ? $"انقضا: {days} روز دیگر" : $"اعتبار تا {expShamsi}";
+            IsLicenseExpiringSoon = days <= 30;
+        }
+        var tooltipParts = new List<string> { $"شناسه مجوز: {license.Id}" };
+        if (!string.IsNullOrWhiteSpace(license.StationCode)) tooltipParts.Add($"کد جایگاه: {license.StationCode}");
+        if (!string.IsNullOrWhiteSpace(license.Phone)) tooltipParts.Add($"تلفن: {license.Phone}");
+        tooltipParts.Add(license.ExpiresDate is { } e
+            ? $"تاریخ انقضا: {Shamsi.Date(e.ToDateTime(TimeOnly.MinValue))}"
+            : "نوع مجوز: دائمی");
+        LicenseTooltip = string.Join('\n', tooltipParts);
         Simulator = new SimulatorViewModel(this);
         Deliveries = new DeliveriesViewModel(this);
         Reports = new ReportsViewModel(this);

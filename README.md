@@ -26,9 +26,10 @@ dotnet publish src/TankMonitor -c Release -r win-x64 --self-contained -p:Publish
 `settings.json`, `tankmonitor.db` (SQLite), `license.key`, `errors.log`. Back up the `.db` file to keep history.
 
 ## Licensing a PC
-1. Start the app on the station PC; it shows a machine id like `03CA-09A5-E88A-D57D`.
-2. `dotnet run --project src/LicenseGen -- issue licensing-private-key.pem 03CA-09A5-E88A-D57D "Station name" license.key`
-3. In the app, click "انتخاب فایل مجوز..." and pick that `license.key`.
+1. Start the app on the station PC; it shows a hardware machine id like `03CA-09A5-E88A-D57D`.
+2. Run the vendor GUI tool: `dotnet run --project src/LicenseGen`
+3. Paste the machine id, fill in customer details and optional end date (or perpetual), and save `license.key`.
+4. In Tank Monitor, click "انتخاب فایل مجوز..." and pick that `license.key`.
 
 ## First-time setup on a station
 Settings tab → choose console type, COM port and serial parameters (Veeder-Root default 9600 / 7 / Odd / 1),

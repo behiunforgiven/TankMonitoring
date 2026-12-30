@@ -95,16 +95,16 @@ try {
     # 6. Security & hygiene audit of publish directory
     Write-Host "`n[4/5] Auditing publish output..." -ForegroundColor Yellow
     $forbidden = Get-ChildItem -Path $PublishDir -Recurse -File | Where-Object {
-        $_.Extension -in @(".pdb", ".pem") -or
+        $_.Extension -in @(".pdb", ".pem", ".db", ".db-wal", ".db-shm", ".sqlite", ".log") -or
         $_.Name -like "LicenseGen*" -or
         $_.Name -like "TlsSimulator*" -or
-        $_.Name -eq "Mapping.txt"
+        $_.Name -in @("Mapping.txt", "settings.json", "license.key")
     }
     if ($forbidden) {
         $names = ($forbidden | Select-Object -ExpandProperty FullName) -join "`n  "
         throw "Forbidden files found in publish output:`n  $names"
     }
-    Write-Host "Audit passed: no .pdb, .pem, LicenseGen, TlsSimulator, or Mapping.txt in staging folder." -ForegroundColor Green
+    Write-Host "Audit passed: no secrets, dev tools, symbols, or runtime data in staging folder." -ForegroundColor Green
 
     # 7. Compile Inno Setup installer
     Write-Host "`n[5/5] Building Windows installer with Inno Setup..." -ForegroundColor Yellow

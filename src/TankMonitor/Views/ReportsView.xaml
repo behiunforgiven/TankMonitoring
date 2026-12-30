@@ -31,7 +31,7 @@
                 <DataGrid ItemsSource="{Binding Rows}" IsReadOnly="True"
                           Visibility="{Binding IsReadingReport, Converter={StaticResource BoolToVis}}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="زمان" Binding="{Binding ShamsiTime}" MinWidth="135" />
+                        <DataGridTextColumn Header="زمان" Binding="{Binding ShamsiTime}" MinWidth="155" />
                         <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" MinWidth="65" />
                         <DataGridTextColumn Header="حجم (لیتر)" Binding="{Binding Volume, StringFormat=N0}" FontWeight="Bold" MinWidth="105" />
                         <DataGridTextColumn Header="حجم استاندارد" Binding="{Binding TcVolume, StringFormat=N0}" MinWidth="105" />

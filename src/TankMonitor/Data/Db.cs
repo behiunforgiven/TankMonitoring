@@ -73,7 +73,7 @@ public sealed class DeliveryRow : System.ComponentModel.INotifyPropertyChanged
 
 public sealed record AlarmRow(long Id, DateTime Time, int Tank, string Type, string Severity, string Message, double Value)
 {
-    public string ShamsiTime => Shamsi.DateTime(Time) + Time.ToString(":ss");
+    public string ShamsiTime => Shamsi.DateTime(Time);
 }
 
 public sealed class ShiftRow

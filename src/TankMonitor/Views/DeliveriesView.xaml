@@ -64,8 +64,8 @@
             <DataGrid ItemsSource="{Binding Rows}" RowHeight="42">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="مخزن" Binding="{Binding Tank}" IsReadOnly="True" MinWidth="60" />
-                    <DataGridTextColumn Header="شروع" Binding="{Binding ShamsiStart}" IsReadOnly="True" MinWidth="120" />
-                    <DataGridTextColumn Header="پایان" Binding="{Binding ShamsiEnd}" IsReadOnly="True" MinWidth="120" />
+                    <DataGridTextColumn Header="شروع" Binding="{Binding ShamsiStart}" IsReadOnly="True" MinWidth="150" />
+                    <DataGridTextColumn Header="پایان" Binding="{Binding ShamsiEnd}" IsReadOnly="True" MinWidth="150" />
                     <DataGridTextColumn Header="حجم اولیه" Binding="{Binding StartVolume, StringFormat=N0}" IsReadOnly="True" MinWidth="85" />
                     <DataGridTextColumn Header="حجم نهایی" Binding="{Binding EndVolume, StringFormat=N0}" IsReadOnly="True" MinWidth="85" />
                     <DataGridTextColumn Header="مقدار تحویل (ظاهری)" Binding="{Binding Delivered, StringFormat=N0}" IsReadOnly="True" FontWeight="Bold" MinWidth="115" />

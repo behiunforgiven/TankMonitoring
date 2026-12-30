@@ -34,15 +34,20 @@ public partial class App : Application
         Directory.CreateDirectory(AppPaths.DataDir);
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-        var customer = License.Check(AppPaths.License);
-        if (customer == null)
+        var check = License.Check(AppPaths.License);
+        LicenseData license;
+        if (!check.IsValid)
         {
-            var lw = new LicenseWindow();
+            var lw = new LicenseWindow(check);
             if (lw.ShowDialog() != true) { Shutdown(); return; }
-            customer = lw.Customer!;
+            license = lw.LicenseData!;
+        }
+        else
+        {
+            license = check.Data!;
         }
 
-        var vm = new MainViewModel(new Db(AppPaths.Database), AppSettings.Load(AppPaths.Settings), customer);
+        var vm = new MainViewModel(new Db(AppPaths.Database), AppSettings.Load(AppPaths.Settings), license);
         var main = new MainWindow { DataContext = vm };
         main.Closed += (_, _) => vm.Shutdown();
         MainWindow = main;
